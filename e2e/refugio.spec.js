@@ -29,6 +29,18 @@ async function checkinConTexto(page, texto, clima = 'Lluvia') {
   await page.getByRole('button', { name: 'Listo' }).click()
 }
 
+test('las técnicas se encuentran desde el inicio, sin pasar por la respiración', async ({ page }) => {
+  await page.getByRole('button', { name: 'Herramientas para cuando lo necesites' }).click()
+  await expect(page.getByRole('heading', { name: '¿Qué te vendría bien?' })).toBeVisible()
+  await expect(page.locator('.tecnicas .tecnica')).toHaveCount(4)
+  await page.getByRole('button', { name: /5-4-3-2-1/ }).click()
+  await expect(page.getByRole('heading', { name: /5 cosas que ves/ })).toBeVisible()
+  // volver lleva a la lista; cerrar, al inicio
+  await page.getByRole('button', { name: 'Elegir otra técnica' }).click()
+  await page.getByRole('button', { name: 'Salir del respiro' }).click()
+  await expect(page.getByRole('button', { name: 'Guardar así' })).toBeVisible()
+})
+
 test('a un toque desde el inicio: cuenta de 3 s, respirar con la lluvia y, al final, cómo quedaste (HU-30 Esc. 1)', async ({ page }) => {
   // gratis, sin elegir el clima del día ni responder nada antes
   await expect(page.getByRole('button', { name: 'Necesito un respiro' })).toBeEnabled()

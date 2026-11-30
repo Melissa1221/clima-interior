@@ -402,11 +402,12 @@ export default function App() {
     ir('inicio')
   }
 
-  // Refugio: gratis y sin preguntas, desde el inicio, la bienvenida o tras un check-in pesado (RF-42)
+  // Refugio: gratis y sin preguntas, desde el inicio, la bienvenida o tras un check-in pesado (RF-42).
+// inicial.paso: 'elegir' abre directo la lista de herramientas (desde «Herramientas para cuando lo necesites»)
   function abrirRefugio(inicial = {}) {
     detenerMic()
     setRefugio({ ...inicial, guardable: completo })
-    setPasoRefugio(inicial.tecnica ?? 'respirar')
+    setPasoRefugio(inicial.paso ?? inicial.tecnica ?? 'respirar')
     ir('refugio')
   }
 
@@ -490,7 +491,7 @@ export default function App() {
           <Inicio cabecera={cab} noche={noche} capas={capas} clima={clima} climaVista={climaVista} registros={perfil.registros}
             notaRitmo={notaDeRitmo(perfil)} porTexto={porTexto} predecible={predecible} tamanoTexto={preferencias.tamanoTexto} sinVoz={!sttDisponible()}
             onElegir={elegirClima} onGuardar={() => guardar()} onContar={contar} onEscribir={escribir}
-            onPredecible={() => ir('predecible-como')} onRespiro={() => abrirRefugio()} />
+            onPredecible={() => ir('predecible-como')} onRespiro={() => abrirRefugio()} onHerramientas={() => abrirRefugio({ paso: 'elegir' })} />
         )}
 
         {pantalla === 'contar' && grabando && (

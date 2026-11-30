@@ -47,6 +47,24 @@ test.describe('320 × 568', () => {
   })
 })
 
+test.describe('320 × 568 con herramientas', () => {
+  test.beforeEach(perfil({ tema: 'claro' }))
+  test('«Herramientas para cuando lo necesites» va debajo de las acciones y no baja «Guardar así»', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto('/')
+    const enlace = page.getByRole('button', { name: 'Herramientas para cuando lo necesites' })
+    await expect(enlace).toBeAttached()
+    const guardar = await page.getByRole('button', { name: 'Guardar así' }).boundingBox()
+    const nav = await page.locator('nav.nav').boundingBox()
+    expect(guardar.y + guardar.height).toBeLessThanOrEqual(nav.y)
+    // es un enlace discreto: no suma otro botón sólido a la pantalla
+    await expect(page.locator('main .b-solido')).toHaveCount(1)
+    await enlace.scrollIntoViewIfNeeded()
+    await enlace.click()
+    await expect(page.getByRole('heading', { name: '¿Qué te vendría bien?' })).toBeVisible()
+  })
+})
+
 test.describe('tema noche a las 10:00', () => {
   test.beforeEach(perfil({ tema: 'noche' }))
   test('el saludo sigue la hora, no el tema (B6)', async ({ page }) => {

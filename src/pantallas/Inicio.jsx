@@ -3,7 +3,7 @@
 // «Necesito un respiro» siempre arriba, sin preguntas previas.
 import { useLayoutEffect, useRef, useState } from 'react'
 import Icono from '../componentes/Icono.jsx'
-import { Boton, ElegirClima } from '../componentes/Ui.jsx'
+import { Boton, ElegirClima, Enlace } from '../componentes/Ui.jsx'
 import { Escena, Suelo } from '../componentes/Escena.jsx'
 import { CLIMAS } from '../datos/climas.js'
 import { saludo } from '../datos/saludo.js'
@@ -38,7 +38,7 @@ const GARUA_X = 6
 const GARUA_Y = 8
 
 export default function Inicio({ cabecera, noche, capas, clima, climaVista, registros, notaRitmo, porTexto, predecible, tamanoTexto = 'normal', sinVoz = false,
-  onElegir, onGuardar, onContar, onEscribir, onPredecible, onRespiro }) {
+  onElegir, onGuardar, onContar, onEscribir, onPredecible, onRespiro, onHerramientas }) {
   const ahora = new Date()
   const ultimo = registros.at(-1)
   const primeraVez = registros.length === 0
@@ -116,6 +116,8 @@ export default function Inicio({ cabecera, noche, capas, clima, climaVista, regi
             </div>
           </div>
         )}
+        {/* Las técnicas del Refugio y «Mirar un pensamiento», a la vista y sin competir con «Guardar así» */}
+        {onHerramientas && <Enlace icono="herramientas" className="centrado inicio__herramientas" onClick={onHerramientas}>Herramientas para cuando lo necesites</Enlace>}
       </Suelo>
     </>
   )

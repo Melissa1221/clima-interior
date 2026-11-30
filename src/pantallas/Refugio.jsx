@@ -406,7 +406,7 @@ const TITULOS = { cuenta: null, respirar: null, elegir: 'Un respiro', tierra: 'V
 // cabecera(opciones) arma la cabecera de la app (cerrar/volver + ayuda contextual + «Ayuda ya»)
 export default function Refugio({ cabecera, preferencias, voz = { disponible: false }, favorita, inicial, guardable = true,
   onPaso, onGuardar, onSalir, onRiesgo, onMasAyuda, onEmpezar }) {
-  const [paso, setPaso] = useState(inicial?.tecnica ?? 'respirar')
+  const [paso, setPaso] = useState(inicial?.paso ?? inicial?.tecnica ?? 'respirar')
   const [antes, setAntes] = useState(null)
   const [despues, setDespues] = useState(null)
   const [tecnica, setTecnica] = useState(inicial?.tecnica ?? 'respirar')
