@@ -236,3 +236,17 @@ test('Historial (con datos y de ejemplo) y Perfil tienen un h1 (M8)', async ({ p
   await page.getByRole('button', { name: 'Perfil', exact: true }).click()
   await h1()
 })
+
+// WCAG 2.5.3 (Etiqueta en el nombre): quien usa control por voz dice lo que ve («Salud mental»),
+// así que el nombre accesible de cada línea de ayuda tiene que contener el texto visible.
+test('las líneas de ayuda se llaman como se ven (2.5.3)', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /Ayuda ya/ }).click()
+  const enlaces = page.locator('a[href^="tel:"]')
+  await expect(enlaces).toHaveCount(4)
+  for (const enlace of await enlaces.all()) {
+    expect(await enlace.getAttribute('aria-label')).toBeNull()
+    const visible = (await enlace.evaluate((a) => [...a.querySelectorAll('b')].map((b) => b.textContent).join(' '))).trim()
+    await expect(enlace).toHaveAccessibleName(new RegExp(`^Llamar al .*${visible.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`))
+  }
+})
