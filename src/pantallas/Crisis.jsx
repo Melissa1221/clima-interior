@@ -37,14 +37,16 @@ export default function Crisis({ origen = 'boton', onVolver }) {
         <p id="crisis-texto" className="cuerpo" role="alert">{TEXTO[origen] ?? TEXTO.boton}</p>
       </div>
       <div className="crisis__lista">
-        <a className="crisis__principal" href={`tel:${principal.tel}`} aria-label={`Llamar a la ${principal.nombre}: ${principal.detalle}`}>
+        <a className="crisis__principal" href={`tel:${principal.tel}`}>
+          <span className="sr">Llamar al </span>
           <span className="crisis__num">113</span>
           <span className="crisis__textos"><b>Salud mental · 24 h</b><small>Línea 113 · marca la opción 5</small></span>
           <span className="crisis__tel"><Icono nombre="phone" tam={20} /></span>
         </a>
         <div className="crisis__filas">
           {resto.map((r) => (
-            <a key={r.tel} className="crisis__fila" href={`tel:${r.tel}`} aria-label={`Llamar a ${r.nombre}: ${r.detalle}`}>
+            <a key={r.tel} className="crisis__fila" href={`tel:${r.tel}`}>
+              <span className="sr">Llamar al </span>
               <span className="crisis__num">{NUMERO[r.tel] ?? r.tel}</span>
               <span className="crisis__textos"><b>{TITULO[r.tel] ?? r.nombre}</b><small>{r.detalle}</small></span>
               <span className="crisis__tel"><Icono nombre="phone" tam={20} /></span>
