@@ -1,8 +1,9 @@
 // S2 · Inicio (v3 «01 Inicio» + journey nuevo «03 Inicio»): elegir el cielo ya basta («Guardar así»);
-// contarlo por voz o por escrito es opcional. «Necesito un respiro» siempre arriba, sin preguntas previas.
+// contarlo por voz o por escrito es opcional y se puede empezar sin cielo: se pregunta después del relato.
+// «Necesito un respiro» siempre arriba, sin preguntas previas.
 import { useLayoutEffect, useRef, useState } from 'react'
 import Icono from '../componentes/Icono.jsx'
-import { Boton, ElegirClima } from '../componentes/Ui.jsx'
+import { Boton, ElegirClima, Enlace } from '../componentes/Ui.jsx'
 import { Escena, Suelo } from '../componentes/Escena.jsx'
 import { CLIMAS } from '../datos/climas.js'
 import { saludo } from '../datos/saludo.js'
@@ -37,7 +38,7 @@ const GARUA_X = 6
 const GARUA_Y = 8
 
 export default function Inicio({ cabecera, noche, capas, clima, climaVista, registros, notaRitmo, porTexto, predecible, tamanoTexto = 'normal', sinVoz = false,
-  onElegir, onGuardar, onContar, onEscribir, onPredecible, onRespiro }) {
+  onElegir, onGuardar, onContar, onEscribir, onPredecible, onRespiro, onHerramientas }) {
   const ahora = new Date()
   const ultimo = registros.at(-1)
   const primeraVez = registros.length === 0
@@ -87,7 +88,9 @@ export default function Inicio({ cabecera, noche, capas, clima, climaVista, regi
         <h2 className="etiqueta" id="elige-cielo">Elige tu cielo de hoy</h2>
         <ElegirClima valor={clima} onElegir={onElegir} etiqueta="Elige tu cielo de hoy" />
         <div className="notas-inicio" role="status">
-          {!clima && primeraVez && <p className="cap"><Icono nombre="info" tam={16} />Elegir tu cielo ya basta. Contarlo es opcional.</p>}
+          {!clima && primeraVez && <p className="cap"><Icono nombre="info" tam={16} />{predecible
+            ? 'Elige tu cielo y toca «Continuar».'
+            : 'Elige tu cielo y guárdalo, o cuéntalo si quieres.'}</p>}
           {!clima && ultimo && <p className="cap"><Icono nombre={ultimo.clima} tam={16} />Último registro: {etiquetaDe(ultimo.clima)}, {cuando(ultimo.fecha)}</p>}
           {notaRitmo && <p className="cap">{notaRitmo}</p>}
           {porTexto && !sinVoz && <p className="cap"><Icono nombre="info" tam={16} />Como el micrófono falló, empezamos escribiendo. Puedes hablar cuando quieras.</p>}
@@ -100,19 +103,21 @@ export default function Inicio({ cabecera, noche, capas, clima, climaVista, regi
             <div className="fila-ctas">
               {porTexto || sinVoz ? (
                 <>
-                  <Boton tipo="linea" icono="pen" disabled={!clima} onClick={onEscribir}>Escribir mi día</Boton>
+                  <Boton tipo="linea" icono="pen" onClick={onEscribir}>Escribir mi día</Boton>
                   {/* M13: sin dictado en el navegador (Firefox) no se ofrece el micrófono */}
-                  {!sinVoz && <Boton tipo="texto" icono="mic" disabled={!clima} onClick={onContar}>Hablar</Boton>}
+                  {!sinVoz && <Boton tipo="texto" icono="mic" onClick={onContar}>Hablar</Boton>}
                 </>
               ) : (
                 <>
-                  <Boton tipo="linea" icono="mic" disabled={!clima} onClick={onContar} aria-label="Contar mi día por voz">Contar mi día</Boton>
-                  <Boton tipo="texto" icono="pen" disabled={!clima} onClick={onEscribir}>Escribir</Boton>
+                  <Boton tipo="linea" icono="mic" onClick={onContar} aria-label="Contar mi día por voz">Contar mi día</Boton>
+                  <Boton tipo="texto" icono="pen" onClick={onEscribir}>Escribir</Boton>
                 </>
               )}
             </div>
           </div>
         )}
+        {/* Las técnicas del Refugio y «Mirar un pensamiento», a la vista y sin competir con «Guardar así» */}
+        {onHerramientas && <Enlace icono="herramientas" className="centrado inicio__herramientas" onClick={onHerramientas}>Herramientas para cuando lo necesites</Enlace>}
       </Suelo>
     </>
   )

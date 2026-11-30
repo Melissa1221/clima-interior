@@ -13,7 +13,7 @@ test('un toque en la bienvenida lleva al inicio con los permisos más protectore
   await expect(page.getByText('no diagnostica ni reemplaza a una persona', { exact: false })).toBeVisible()
   await page.getByRole('button', { name: 'Tengo 18 años o más, empecemos' }).click()
   await expect(page.getByRole('radio', { name: /Soleado/ })).toBeVisible()
-  await expect(page.getByText('Elegir tu cielo ya basta. Contarlo es opcional.')).toBeVisible()
+  await expect(page.getByText('Elige tu cielo y guárdalo, o cuéntalo si quieres.')).toBeVisible()
   const p = await leerPerfil(page)
   expect(p.primerUso).toEqual({ completo: true, edad: 'adulto' })
   expect(p.privacidad).toEqual({ grabarVoz: false, transcribirEnInternet: false, iaEnInternet: false, climaCompartido: false })

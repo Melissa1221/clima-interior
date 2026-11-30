@@ -1,4 +1,5 @@
-// Capturas de todas las pantallas del sistema v3 refinada y del journey nuevo, a 375 × 812, en docs/capturas/v3/.
+// Capturas de todas las pantallas del sistema v3 refinada y del journey nuevo, a 375 × 812, en docs/capturas/v3/
+// (y el inicio también a 320 × 568).
 // Uso: npm run capturas   (usa el Chromium de Playwright: npx playwright install chromium)
 // Levanta su propio Vite en el puerto 5182 con el LLM simulado y lo apaga al terminar.
 import { spawn } from 'node:child_process'
@@ -23,6 +24,7 @@ const PERFIL = (extra = {}) => JSON.stringify({
   avisos: { ia: true, accesibilidad: true, instalar: true },
   registros: REGISTROS,
   refugios: [{ fecha: dia(2), tecnica: 'respirar', antes: 'tormenta', despues: 'lluvia', segundos: 70 }, { fecha: dia(1), tecnica: 'respirar', antes: 'lluvia', despues: 'nublado', segundos: 80 }],
+  trampasConfirmadas: [{ fecha: dia(7), tipo: 'adivinar_futuro' }, { fecha: dia(4), tipo: 'deberia' }, { fecha: dia(2), tipo: 'adivinar_futuro' }],
   ...extra,
 })
 
@@ -44,8 +46,8 @@ const esperar = async () => { for (let i = 0; i < 80; i++) { try { if ((await fe
 
 const navegador = await chromium.launch()
 const errores = []
-async function pagina(perfil = PERFIL()) {
-  const ctx = await navegador.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, serviceWorkers: 'block' })
+async function pagina(perfil = PERFIL(), viewport = { width: 375, height: 812 }) {
+  const ctx = await navegador.newContext({ viewport, deviceScaleFactor: 2, serviceWorkers: 'block' })
   const p = await ctx.newPage()
   p.on('pageerror', (e) => errores.push(e.message))
   await p.addInitScript(DICTADO)
@@ -157,6 +159,38 @@ try {
   await foto(p, '37-inicio-noche')
   await boton(p, 'Historial'); await foto(p, '38-historial-noche')
   await boton(p, /Ayuda ya/); await foto(p, '39-crisis-noche')
+  await p.context().close()
+
+  // Inicio a 320 × 568: «Guardar así» se ve sin bajar; las herramientas quedan debajo
+  p = await pagina(PERFIL({ registros: [], refugios: [] }), { width: 320, height: 568 })
+  await foto(p, '40-inicio-320')
+  await p.context().close()
+
+  // Contar sin elegir cielo: el cielo se pide después del relato, con un toque
+  p = await pagina(PERFIL({ registros: [], refugios: [] }))
+  await boton(p, /^Escribir/)
+  await p.getByRole('textbox').fill('Hoy no avancé con la tesis y me quedé con la cabeza llena'); await foto(p, '41-escribir-sin-cielo')
+  await boton(p, 'Listo'); await foto(p, '42-elegir-cielo-despues')
+  await p.context().close()
+
+  // Herramientas desde el inicio y «Mirar un pensamiento»
+  p = await pagina()
+  await boton(p, 'Herramientas para cuando lo necesites'); await foto(p, '43-herramientas')
+  await p.getByRole('button', { name: /Mirar un pensamiento/ }).scrollIntoViewIfNeeded(); await foto(p, '44-herramientas-pensamiento')
+  await boton(p, /Mirar un pensamiento/)
+  await p.getByLabel(/Tu pensamiento/).fill('Seguro que me va a ir mal en el parcial'); await foto(p, '45-mirar-pensamiento')
+  await boton(p, 'Mirar'); await foto(p, '46-pensamiento-trampa')
+  await boton(p, 'Sí, puede ser'); await foto(p, '47-pensamiento-pregunta')
+  await p.context().close()
+  p = await pagina()
+  await boton(p, 'Herramientas para cuando lo necesites'); await boton(p, /Mirar un pensamiento/)
+  await p.getByLabel(/Tu pensamiento/).fill('Hoy no avancé con la tesis'); await boton(p, 'Mirar'); await foto(p, '48-pensamiento-sin-trampa')
+  await p.context().close()
+
+  // Historial: tus trampas frecuentes (solo las reconocidas con «Sí, puede ser»)
+  p = await pagina()
+  await boton(p, 'Historial'); await p.waitForTimeout(800)
+  await p.evaluate(() => document.querySelector('#trampas-titulo')?.scrollIntoView({ block: 'center' })); await foto(p, '49-trampas-frecuentes')
   await p.context().close()
 
   if (errores.length) throw new Error(`Errores en la página: ${errores.join(' | ')}`)

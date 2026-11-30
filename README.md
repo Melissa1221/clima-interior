@@ -16,7 +16,7 @@ Proyecto del curso **CC451 Interacción Humano-Computador**, Universidad Naciona
 |---|---|---|---|
 | ![Emociones](docs/capturas/v3/08-emociones.png) | ![Guardado](docs/capturas/v3/09-reflexion-y-tarjeta.png) | ![Historial](docs/capturas/v3/26-historial.png) | ![Noche](docs/capturas/v3/37-inicio-noche.png) |
 
-Las 39 pantallas del sistema visual v3 a 375 × 812 están en [`docs/capturas/v3/`](docs/capturas/v3/).
+Las 49 capturas del sistema visual v3 a 375 × 812 (y el inicio a 320 × 568) están en [`docs/capturas/v3/`](docs/capturas/v3/).
 
 ## Qué hace
 
@@ -24,13 +24,13 @@ Las 39 pantallas del sistema visual v3 a 375 × 812 están en [`docs/capturas/v3
    - **Ayuda ya** está arriba a la derecha en todas las pantallas: a un toque, las líneas 113, 106, 105 y Bienestar UNI, sin que la app contacte a nadie.
    - **Aa**, arriba a la izquierda, abre el tamaño del texto, menos movimiento y sin tormentas.
 1. Eliges el clima del día: soleado, nublado, lluvia, tormenta o niebla, y tocas «Guardar así». Si no tienes ganas de hablar, con eso basta.
-2. Si quieres, lo cuentas por voz o lo escribes. Puedes corregir la transcripción antes de que la lea la IA.
+2. Si quieres, lo cuentas por voz o lo escribes, aunque todavía no hayas elegido el cielo: en ese caso se pregunta con un toque después del relato, para que el día siempre quede con su clima. Puedes corregir la transcripción antes de que la lea la IA.
 3. Antes de llamar a la IA se revisa si hay frases de riesgo. Si las hay, la app muestra la Línea 113 (opción 5), el SAMU 106 y la PNP 105, y no genera reflexión.
 4. La IA propone emociones y tú eliges las tuyas o marcas "no sé". Lo que infiere la IA no reemplaza lo que eliges.
 5. Ves una reflexión corta, que también se puede escuchar.
 6. El historial de ejemplo muestra 30 días simulados.
 7. En **Perfil** ves lo que la app sabe de ti y apagas cada dato, cambias los permisos, exportas un resumen en PDF para tu psicóloga o psicólogo, o eliminas todos tus datos.
-8. **Necesito un respiro** (en el inicio, gratis y a un toque; también se ofrece tras un día de lluvia o tormenta): empieza a respirar con Garúa tras una cuenta de 3 s, sin preguntas antes; al final, «¿Cómo quedaste?» es opcional. Son herramientas de autocuidado de 1 a 3 minutos, no terapia. Respirar con la lluvia (respiración lenta o suspiro cíclico), 5-4-3-2-1, partir la tarea y «¿qué le dirías a alguien que quieres?». Si lo respondes, guarda solo el clima de antes y de después, y en el historial «Lo que te ayudó» resume cada técnica. Si el relato tiene una trampa de pensamiento, la app la pregunta («¿Puede ser que…?»), nunca la afirma; si hay riesgo, solo aparece la pantalla de crisis.
+8. **Necesito un respiro** (en el inicio, gratis y a un toque; también se ofrece tras un día de lluvia o tormenta): empieza a respirar con Garúa tras una cuenta de 3 s, sin preguntas antes; al final, «¿Cómo quedaste?» es opcional. Son herramientas de autocuidado de 1 a 3 minutos, no terapia. Respirar con la lluvia (respiración lenta o suspiro cíclico), 5-4-3-2-1, partir la tarea y «¿qué le dirías a alguien que quieres?». Si lo respondes, guarda solo el clima de antes y de después, y en el historial «Lo que te ayudó» resume cada técnica. Las técnicas también se abren desde el inicio con «Herramientas para cuando lo necesites», sin pasar por la respiración. Si el relato tiene una trampa de pensamiento, la app la pregunta («¿Puede ser que…?»), nunca la afirma; y con «Mirar un pensamiento» puedes escribir uno a propósito para revisarlo (si no hay trampa clara, te ofrece «¿qué le dirías a alguien que quieres?»). Si hay riesgo, solo aparece la pantalla de crisis. Las trampas que reconoces con «Sí, puede ser» se cuentan en el historial, en «Tus trampas frecuentes» (últimos 30 días): solo el tipo, nunca la frase, en el teléfono, y se borran con «Olvidar» o al eliminar tus datos.
 9. En **Accesibilidad** eliges el tamaño del texto y el tema (automático, claro o noche: de noche el cielo se oscurece), activas movimiento reducido, apagas cada capa del clima, y eliges el modo predecible o el neutral, la descripción hablada del paisaje, la vibración, las pistas y las órdenes de voz.
 
 ## Requerimientos del proyecto y dónde están

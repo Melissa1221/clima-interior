@@ -34,6 +34,12 @@ const PANTALLAS = {
     await p.getByRole('radio', { name: /Lluvia/ }).click()
     await p.getByRole('button', { name: /Escribir/ }).first().click()
   },
+  'elegir cielo tras el relato': async (p) => {
+    await p.getByRole('button', { name: 'Escribir' }).click()
+    await p.getByRole('textbox').fill('Hoy fue un día largo')
+    await p.getByRole('button', { name: 'Listo' }).click()
+    await p.getByRole('heading', { name: '¿Qué cielo se parece a tu día?' }).waitFor()
+  },
   'te escucho': async (p) => {
     await p.evaluate(() => { window.__dictado = 'hola' })
     await p.getByRole('radio', { name: /Lluvia/ }).click()
@@ -104,6 +110,30 @@ const PANTALLAS = {
     await p.getByRole('radiogroup', { name: 'Cómo estabas antes' }).getByRole('radio', { name: /Lluvia/ }).click()
     await p.getByRole('radiogroup', { name: 'Cómo estás ahora' }).getByRole('radio', { name: /Nublado/ }).click()
     await p.getByRole('button', { name: 'Listo' }).click()
+  },
+  'herramientas desde el inicio': async (p) => p.getByRole('button', { name: 'Herramientas para cuando lo necesites' }).click(),
+  'mirar un pensamiento': async (p) => {
+    await p.getByRole('button', { name: 'Herramientas para cuando lo necesites' }).click()
+    await p.getByRole('button', { name: /Mirar un pensamiento/ }).click()
+    await p.getByLabel(/Tu pensamiento/).fill('Hoy no avancé')
+  },
+  'mirar un pensamiento: sin trampa clara': async (p) => {
+    await p.getByRole('button', { name: 'Herramientas para cuando lo necesites' }).click()
+    await p.getByRole('button', { name: /Mirar un pensamiento/ }).click()
+    await p.getByLabel(/Tu pensamiento/).fill('Hoy no avancé')
+    await p.getByRole('button', { name: 'Mirar', exact: true }).click()
+  },
+  'historial con trampas frecuentes': async (p) => {
+    await p.evaluate(() => {
+      const perfil = JSON.parse(localStorage.getItem('clima-interior:perfil'))
+      const hoy = new Date().toLocaleDateString('en-CA')
+      localStorage.setItem('clima-interior:perfil', JSON.stringify({ ...perfil,
+        registros: [{ fecha: hoy, hora: '20:00', clima: 'lluvia', emocion_declarada: null, emocion_inferida: null, transcripcion: null }],
+        trampasConfirmadas: [{ fecha: hoy, tipo: 'deberia' }, { fecha: hoy, tipo: 'deberia' }, { fecha: hoy, tipo: 'generalizar' }] }))
+    })
+    await p.reload()
+    await p.getByRole('button', { name: /Historial/ }).click()
+    await p.getByRole('heading', { name: 'Tus trampas frecuentes' }).waitFor()
   },
   'trampa de pensamiento': async (p) => {
     await p.getByRole('radio', { name: /Lluvia/ }).click()

@@ -31,12 +31,62 @@ test('«Guardar así»: el check-in en 2 toques aparece en el historial (RNF-31,
   await expect(page.getByText('1 día registrado')).toBeVisible()
 })
 
-test('antes de elegir el clima, la app dice qué hacer', async ({ page }) => {
+test('antes de elegir el clima, la app dice qué hacer y se puede contar igual', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Guardar así' })).toBeDisabled()
-  await expect(page.getByRole('button', { name: 'Contar mi día por voz' })).toBeDisabled()
-  await expect(page.getByText('Elegir tu cielo ya basta. Contarlo es opcional.')).toBeVisible()
+  // contar o escribir no esperan al cielo: se pregunta después del relato
+  await expect(page.getByRole('button', { name: 'Contar mi día por voz' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Escribir' })).toBeEnabled()
+  await expect(page.getByText('Elige tu cielo y guárdalo, o cuéntalo si quieres.')).toBeVisible()
   await page.getByRole('radio', { name: /Soleado/ }).click()
   await expect(page.getByRole('button', { name: 'Guardar así' })).toBeEnabled()
+})
+
+test('escribir sin elegir cielo: el cielo se pide tras el relato, con un toque, y se guarda', async ({ page }) => {
+  await page.getByRole('button', { name: 'Escribir' }).click()
+  await expect(page.getByText('Tu cielo lo eliges después, con un toque.')).toBeVisible()
+  await page.getByRole('textbox').fill('Hoy dormí poco y estuve cansada por el examen')
+  await page.getByRole('button', { name: 'Listo' }).click()
+  await expect(page.getByRole('heading', { name: '¿Qué cielo se parece a tu día?' })).toBeVisible()
+  await expect(page).toHaveTitle(/Tu cielo de hoy/)
+  // un toque elige y sigue directo a las emociones
+  await page.getByRole('group', { name: '¿Qué cielo se parece a tu día?' }).getByRole('button', { name: 'Lluvia' }).click()
+  await expect(page.getByText('Toca las nubes que sientes tuyas')).toBeVisible()
+  await page.getByRole('button', { name: 'No sé, guardar igual' }).click()
+  await expect(page.getByRole('heading', { name: 'Tu día quedó guardado' })).toBeVisible()
+  const r = (await leerPerfil(page)).registros[0]
+  expect(r.clima).toBe('lluvia')
+  expect(r.transcripcion).toBe('Hoy dormí poco y estuve cansada por el examen')
+})
+
+test('hablar sin elegir cielo también pide el cielo antes de las emociones', async ({ page }) => {
+  await page.evaluate(() => { window.__dictado = 'Hoy fue un día tranquilo' })
+  await hablar(page)
+  await page.getByRole('button', { name: 'Terminar' }).click()
+  await page.getByRole('button', { name: 'Listo' }).click()
+  await page.getByRole('button', { name: 'Soleado' }).click()
+  await page.getByRole('button', { name: 'No sé, guardar igual' }).click()
+  expect((await leerPerfil(page)).registros[0].clima).toBe('soleado')
+})
+
+test('sin cielo elegido, una frase de riesgo va a crisis antes de preguntar el cielo', async ({ page }) => {
+  await page.getByRole('button', { name: 'Escribir' }).click()
+  await page.getByRole('textbox').fill('No sé si quiero seguir viviendo')
+  await page.getByRole('button', { name: 'Listo' }).click()
+  await expect(page.getByRole('heading', { name: 'Mereces apoyo ahora mismo' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '¿Qué cielo se parece a tu día?' })).toHaveCount(0)
+})
+
+test('modo predecible: el cielo es la pregunta del inicio y la pista lo dice', async ({ page }) => {
+  await page.evaluate(() => {
+    const p = JSON.parse(localStorage.getItem('clima-interior:perfil'))
+    localStorage.setItem('clima-interior:perfil', JSON.stringify({ ...p, preferencias: { ...p.preferencias, modoPredecible: true } }))
+  })
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Continuar' })).toBeDisabled()
+  await expect(page.getByText('Elige tu cielo y toca «Continuar».')).toBeVisible()
+  await page.getByRole('radio', { name: /Niebla/ }).click()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await expect(page.getByRole('heading', { name: '¿Cómo quieres contarlo?' })).toBeVisible()
 })
 
 test('check-in hablado completo en menos de 90 s (RNF-01, HU-02 a HU-05)', async ({ page }) => {

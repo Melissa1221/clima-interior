@@ -4,7 +4,7 @@ import { crearGrabacion, decir, sttDisponible, transcripcionLocalDisponible } fr
 import {
   leerPerfil, guardarRegistro, guardarAjustes, guardarPreferencias, alternarCapa, borrarTodo, registrarFalloMic, pedirMasCorto,
   personalizarPropuesta, contextoParaLLM, notaDeRitmo, empiezaEscribiendo, cambiarCategoria, restablecer,
-  guardarRefugio, tecnicaFavorita, saltarOfertaRefugio, registrarTrampa, trampasSilenciadas,
+  guardarRefugio, tecnicaFavorita, saltarOfertaRefugio, registrarTrampa, trampasSilenciadas, trampasFrecuentes,
 } from './datos/perfil.js'
 import { trampaParaMostrar } from './datos/trampas.js'
 import { debeOfrecerRefugio } from './datos/refugio.js'
@@ -18,7 +18,7 @@ import { Ayuda, Cabecera, Pestanas } from './componentes/Ui.jsx'
 import { TemaNoche } from './componentes/Escena.jsx'
 import { Bienvenida, Menor } from './pantallas/Bienvenida.jsx'
 import Inicio from './pantallas/Inicio.jsx'
-import { Despedida, Emociones, Escuchando, Guardado, Pensando, PredecibleComo, Relato, Trampa } from './pantallas/Checkin.jsx'
+import { Despedida, ElegirCielo, Emociones, Escuchando, Guardado, Pensando, PredecibleComo, Relato, Trampa } from './pantallas/Checkin.jsx'
 import { CuidadoDatos, HojaAa, HojaIA, HojaMicrofono } from './pantallas/Hojas.jsx'
 import Crisis from './pantallas/Crisis.jsx'
 
@@ -49,14 +49,14 @@ const PESTANA_DE = {
 // Pantallas raíz: a la izquierda va «Aa»; las demás llevan volver o cerrar
 const RAIZ = new Set(['bienvenida', 'inicio', 'semana', 'sala', 'perfil'])
 // Pantallas del check-in: la X es «Salir por hoy»
-const CHECKIN = new Set(['contar', 'pensando', 'emociones', 'trampa', 'predecible-como'])
+const CHECKIN = new Set(['contar', 'cielo', 'pensando', 'emociones', 'trampa', 'predecible-como'])
 // Pantallas hijas: a dónde vuelve la flecha
 const PADRE = { menor: 'bienvenida', detalle: 'semana', 'perfil-sabe': 'perfil', privacidad: 'perfil', accesibilidad: 'perfil', exportar: 'perfil', eliminar: 'exportar' }
 const TITULO = { 'perfil-sabe': 'Lo que sabe de ti', privacidad: 'Privacidad', accesibilidad: 'Accesibilidad', exportar: 'Mis datos', eliminar: 'Eliminar mis datos' }
 
 // Título del documento por pantalla (M15): el lector y la pestaña dicen dónde estás
 const TITULO_DOC = {
-  bienvenida: 'Bienvenida', menor: 'Menores de 18', inicio: 'Inicio', contar: 'Cuéntame tu día', pensando: 'Mirando tu cielo',
+  bienvenida: 'Bienvenida', menor: 'Menores de 18', inicio: 'Inicio', contar: 'Cuéntame tu día', cielo: 'Tu cielo de hoy', pensando: 'Mirando tu cielo',
   emociones: 'Lo que sientes', trampa: 'Mirar un pensamiento', guardado: 'Día guardado', despedida: 'Listo por hoy',
   'predecible-como': '¿Cómo quieres contarlo?', refugio: 'Un respiro', semana: 'Historial', detalle: 'Detalle del día', sala: 'Sala',
   perfil: 'Perfil', 'perfil-sabe': 'Lo que sabe de ti', privacidad: 'Privacidad', accesibilidad: 'Accesibilidad', exportar: 'Mis datos',
@@ -71,9 +71,11 @@ const AYUDA = {
     'Puedes respirar o mirar 30 días de ejemplo sin dar ningún dato.'],
   menor: ['Las emociones son un dato sensible (Ley 29733). Respirar y ver a quién llamar no pide ningún dato.'],
   inicio: ['Elige el clima que se parece a tu día y toca «Guardar así». Con eso basta.',
-    'Si quieres, cuéntalo por voz o escríbelo. «Aa», arriba a la izquierda, cambia el texto y el movimiento.'],
+    'Si quieres, cuéntalo por voz o escríbelo, aunque aún no elijas el cielo: te lo preguntamos al final.',
+    '«Aa», arriba a la izquierda, cambia el texto y el movimiento.'],
   contar: ['Revisa lo que entendimos antes de que lo lea la IA y corrígelo si hace falta.',
     'La X de arriba es «Salir por hoy»: no pierdes lo que ya guardaste.'],
+  cielo: ['Toca el cielo que más se parece a tu día. Con un toque se guarda y seguimos con lo que sientes.'],
   emociones: ['La IA propone palabras para lo que podrías sentir. Tú eliges las tuyas o tocas «No sé, guardar igual».',
     'Las que dicen «tuya» son palabras que sueles elegir.'],
   guardado: ['«Escuchar» lee la reflexión en voz alta. «Más corto» la acorta; si lo pides seguido, la app lo recuerda.'],
@@ -95,6 +97,8 @@ const AYUDA = {
     'Marca cada paso al terminarlo. La lista se queda en este teléfono hasta que la borres.'],
   'refugio:amiga': ['Imagina que alguien que quieres te cuenta esto. Lo que le dirías suele ser más justo que lo que te dices.',
     'Lo que escribas aquí no se guarda.'],
+  'refugio:pensamiento': ['Escribe un pensamiento que te da vueltas. La app busca trampas comunes de la mente y te lo pregunta; tú decides si te suena.',
+    'Es una sugerencia automática, no un diagnóstico. El texto no se guarda; si dices «Sí, puede ser», se anota solo el tipo de trampa.'],
   'refugio:despues': ['Si quieres, elige cómo estabas y cómo quedaste. Se guarda solo el clima de antes y de después, nunca lo que dijiste.'],
   'refugio:resumen': ['En Historial, «Lo que te ayudó» junta tus respiros, sin rachas ni metas.'],
 }
@@ -264,9 +268,10 @@ export default function App() {
         setGrabando(false)
         vibrar(preferencias)
         setPerfil(registrarFalloMic)
+        const sigue = clima ? '; tu clima sigue elegido.' : '.'
         setErrorMic(e === 'not-allowed' || e === 'service-not-allowed'
-          ? 'El micrófono está bloqueado. Puedes escribirlo aquí; tu clima sigue elegido.'
-          : 'No pudimos escucharte. Puedes escribirlo aquí; tu clima sigue elegido.')
+          ? `El micrófono está bloqueado. Puedes escribirlo aquí${sigue}`
+          : `No pudimos escucharte. Puedes escribirlo aquí${sigue}`)
       },
       alTerminar: () => setGrabando(false),
     })
@@ -281,6 +286,7 @@ export default function App() {
 
   // «Contar mi día»: si la voz ya está permitida se graba; si no, la hoja J1 (o J3) lo pide justo ahora
   function contar() {
+    inicioCheckin.current ??= Date.now()
     if (estadoVoz() === 'ok') return empezarGrabacion()
     setHoja('mic')
   }
@@ -323,15 +329,18 @@ export default function App() {
   }
 
   function escribir() {
+    inicioCheckin.current ??= Date.now()
     detenerMic()
     setHoja(null)
     setErrorMic(null)
     ir('contar')
   }
 
-  async function listo(iaEnInternet = privacidad.iaEnInternet, preguntar = true) {
+  // cielo: el clima del día; si se contó sin elegirlo, se pregunta ahora (después del detector de riesgo)
+  async function listo(iaEnInternet = privacidad.iaEnInternet, preguntar = true, cielo = clima) {
     detenerMic()
     if (hayRiesgo(texto)) return abrirCrisis('detector')
+    if (!cielo) return ir('cielo')
     // J2: la primera vez, y solo si el proveedor configurado sale a internet, se pregunta dónde pensar la reflexión
     if (preguntar && debePreguntarIA(perfil.avisos, proveedorActivo())) return setHoja('ia')
     setHoja(null)
@@ -344,6 +353,10 @@ export default function App() {
     setTrampaSi(false)
     setElegidas([])
     ir('emociones')
+  }
+  function elegirCieloDespues(id) {
+    elegirClima(id)
+    listo(privacidad.iaEnInternet, true, id)
   }
   function decidirIA(enInternet) {
     setPerfil((p) => guardarAjustes(guardarAjustes(p, 'privacidad', { iaEnInternet: enInternet }), 'avisos', { ia: true }))
@@ -391,11 +404,12 @@ export default function App() {
     ir('inicio')
   }
 
-  // Refugio: gratis y sin preguntas, desde el inicio, la bienvenida o tras un check-in pesado (RF-42)
+  // Refugio: gratis y sin preguntas, desde el inicio, la bienvenida o tras un check-in pesado (RF-42).
+// inicial.paso: 'elegir' abre directo la lista de herramientas (desde «Herramientas para cuando lo necesites»)
   function abrirRefugio(inicial = {}) {
     detenerMic()
     setRefugio({ ...inicial, guardable: completo })
-    setPasoRefugio(inicial.tecnica ?? 'respirar')
+    setPasoRefugio(inicial.paso ?? inicial.tecnica ?? 'respirar')
     ir('refugio')
   }
 
@@ -479,11 +493,11 @@ export default function App() {
           <Inicio cabecera={cab} noche={noche} capas={capas} clima={clima} climaVista={climaVista} registros={perfil.registros}
             notaRitmo={notaDeRitmo(perfil)} porTexto={porTexto} predecible={predecible} tamanoTexto={preferencias.tamanoTexto} sinVoz={!sttDisponible()}
             onElegir={elegirClima} onGuardar={() => guardar()} onContar={contar} onEscribir={escribir}
-            onPredecible={() => ir('predecible-como')} onRespiro={() => abrirRefugio()} />
+            onPredecible={() => ir('predecible-como')} onRespiro={() => abrirRefugio()} onHerramientas={() => abrirRefugio({ paso: 'elegir' })} />
         )}
 
         {pantalla === 'contar' && grabando && (
-          <Escuchando cabecera={cab} capas={capas} clima={climaVista} segundos={segundos} texto={texto}
+          <Escuchando cabecera={cab} capas={capas} clima={climaVista ?? 'nublado'} segundos={segundos} texto={texto}
             pista={preferencias.pistas && segundos >= 12 && !texto} minuto={segundos >= SEG_SUGERIR_CIERRE}
             enInternet={privacidadEfectiva().transcribirEnInternet} onTerminar={terminarMic} onPausar={terminarMic} onEscribir={escribir} />
         )}
@@ -493,7 +507,8 @@ export default function App() {
             puedeHablar={estadoVoz() !== 'sin-navegador' && !errorMic} onListo={() => listo()} onHablar={contar} />
         )}
         {pantalla === 'predecible-como' && <PredecibleComo cabecera={cab} onHablar={sttDisponible() ? contar : undefined} onEscribir={escribir} onGuardar={() => guardar()} />}
-        {pantalla === 'pensando' && <Pensando cabecera={cab} capas={capas} clima={climaVista} />}
+        {pantalla === 'cielo' && <ElegirCielo cabecera={cab} capas={capas} onElegir={elegirCieloDespues} />}
+        {pantalla === 'pensando' && <Pensando cabecera={cab} capas={capas} clima={climaVista ?? 'nublado'} />}
         {pantalla === 'emociones' && propuesta && (
           <Emociones cabecera={cab} capas={capas} clima={climaVista} neutral={climaVista !== clima} predecible={predecible} propuesta={propuesta}
             elegidas={elegidas} onAlternar={(n) => setElegidas((l) => l.includes(n) ? l.filter((x) => x !== n) : [...l, n])}
@@ -519,6 +534,7 @@ export default function App() {
           <Refugio key={JSON.stringify(refugio)} cabecera={cabecera} preferencias={preferencias} favorita={tecnicaFavorita(perfil)} inicial={refugio}
             guardable={refugio?.guardable} voz={{ disponible: estadoVoz() === 'ok', local: !privacidadEfectiva().transcribirEnInternet }}
             onPaso={setPasoRefugio} onGuardar={(r) => setPerfil((p) => guardarRefugio(p, r))} onSalir={reiniciar}
+            onTrampa={refugio?.guardable ? (tipo, r) => setPerfil((p) => registrarTrampa(p, tipo, r)) : undefined}
             onRiesgo={() => abrirCrisis('detector')} onMasAyuda={() => abrirCrisis('boton')} onEmpezar={() => ir('bienvenida')} />
         )}
 
@@ -526,6 +542,7 @@ export default function App() {
           <Historial cabecera={completo ? cab : cabecera({ izquierda: 'volver', onIzquierda: () => ir('bienvenida'), etiquetaIzquierda: 'Volver' })}
             dias={demo ? treintaDias(demo) : treintaDias(perfil.registros, { terminaHoy: true })} demo={Boolean(demo)}
             registros={diasRegistrados(perfil.registros)} refugios={demo ? [] : perfil.refugios}
+            trampas={demo ? [] : trampasFrecuentes(perfil.trampasConfirmadas)}
             onDia={(f) => { setDetalle(f); ir('detalle') }} onAlternarDemo={() => abrirHistorial(!demo)} />
         )}
         {pantalla === 'semana' && !demo && perfil.registros.length === 0 && (

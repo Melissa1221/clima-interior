@@ -4,7 +4,7 @@ import {
 } from '../src/datos/refugio.js'
 import { leerTarea, agregarPaso, alternarPaso, quitarPaso, cambiarQue, borrarTarea } from '../src/datos/tarea.js'
 import {
-  leerPerfil, guardarRefugio, tecnicaFavorita, registrarTrampa, trampasSilenciadas, cambiarCategoria, saltarOfertaRefugio, borrarTodo,
+  leerPerfil, guardarRefugio, tecnicaFavorita, registrarTrampa, trampasSilenciadas, trampasFrecuentes, restablecer, cambiarCategoria, saltarOfertaRefugio, borrarTodo,
 } from '../src/datos/perfil.js'
 
 // Node 25 trae un localStorage global propio que tapa el de jsdom
@@ -117,11 +117,40 @@ describe('perfil: refugios y aprendizaje', () => {
     const p = registrarTrampa(cambiarCategoria(leerPerfil(), 'trampas', false), 'deberia', 'no')
     expect(p.aprendizaje.trampas).toEqual({})
   })
+  it('un «Sí, puede ser» guarda fecha y tipo, nunca la frase; un «No es así», nada', () => {
+    let p = registrarTrampa(leerPerfil(), 'deberia', 'si', '2026-11-20')
+    p = registrarTrampa(p, 'deberia', 'no', '2026-11-21')
+    expect(p.trampasConfirmadas).toEqual([{ fecha: '2026-11-20', tipo: 'deberia' }])
+    expect(leerPerfil().trampasConfirmadas).toEqual([{ fecha: '2026-11-20', tipo: 'deberia' }])
+  })
+  it('tus trampas frecuentes: últimos 30 días, de más a menos', () => {
+    const hoy = new Date('2026-11-30T12:00:00')
+    const lista = [
+      { fecha: '2026-10-31', tipo: 'deberia' }, // hace 30 días: fuera
+      { fecha: '2026-11-01', tipo: 'generalizar' },
+      { fecha: '2026-11-20', tipo: 'deberia' }, { fecha: '2026-11-25', tipo: 'deberia' },
+      { fecha: '2026-11-30', tipo: 'catastrofizar' }, { fecha: '2026-11-30', tipo: 'no_existe' },
+    ]
+    expect(trampasFrecuentes(lista, hoy)).toEqual([
+      { tipo: 'deberia', veces: 2 }, { tipo: 'catastrofizar', veces: 1 }, { tipo: 'generalizar', veces: 1 },
+    ])
+    expect(trampasFrecuentes([], hoy)).toEqual([])
+  })
+  it('«Olvidar» o apagar las trampas borra también las reconocidas, y apagadas no se guardan', () => {
+    const p = registrarTrampa(leerPerfil(), 'deberia', 'si')
+    expect(restablecer(p, 'trampas').trampasConfirmadas).toEqual([])
+    const apagada = cambiarCategoria(registrarTrampa(leerPerfil(), 'deberia', 'si'), 'trampas', false)
+    expect(apagada.trampasConfirmadas).toEqual([])
+    expect(registrarTrampa(apagada, 'deberia', 'si').trampasConfirmadas).toEqual([])
+  })
   it('«Eliminar todo» borra refugios y la lista de tareas', async () => {
     guardarRefugio(leerPerfil(), uso('respirar', 'lluvia', 'nublado'))
     agregarPaso(leerTarea(), 'Leer el capítulo 3')
+    registrarTrampa(leerPerfil(), 'deberia', 'si')
     const p = await borrarTodo()
     expect(p.refugios).toEqual([])
+    expect(p.trampasConfirmadas).toEqual([])
+    expect(leerPerfil().trampasConfirmadas).toEqual([])
     expect(leerPerfil().refugios).toEqual([])
     expect(leerTarea().pasos).toEqual([])
   })

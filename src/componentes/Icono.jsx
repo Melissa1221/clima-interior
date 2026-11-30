@@ -51,6 +51,8 @@ const P = {
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.7M12 16.9v.1"/>',
   alert: '<path d="M10.3 4.3L2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.2v.1"/>',
   vibrate: '<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 9v6M19.5 9v6"/>',
+  herramientas: '<rect x="3.5" y="8" width="17" height="11.5" rx="2.5"/><path d="M9 8V6.3a1.8 1.8 0 0 1 1.8-1.8h2.4A1.8 1.8 0 0 1 15 6.3V8"/><path d="M3.5 13.2h17M10.3 13.2v2h3.4v-2"/>',
+  pensamiento: '<path d="M8 15.5h8.5a3.6 3.6 0 0 0 .5-7.2 5 5 0 0 0-9.4.8A3.2 3.2 0 0 0 8 15.5z"/><circle cx="6.6" cy="18.6" r="1.2"/><circle cx="4.2" cy="21" r=".6"/>',
 }
 
 // Nombres de antes (src/iconos) → la familia nueva

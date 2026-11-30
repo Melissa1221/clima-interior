@@ -3,7 +3,7 @@
 import Icono from '../componentes/Icono.jsx'
 import { Enlace, FilaAjuste, FilaLista, teclasRadio } from '../componentes/Ui.jsx'
 import { Escena, Suelo } from '../componentes/Escena.jsx'
-import { CATEGORIAS, MIN_REGISTROS_RITMO, emocionesFavoritas, ritmoConocido } from '../datos/perfil.js'
+import { CATEGORIAS, MIN_REGISTROS_RITMO, emocionesFavoritas, ritmoConocido, trampasFrecuentes } from '../datos/perfil.js'
 import { TECNICAS } from '../datos/refugio.js'
 import { TRAMPAS } from '../datos/trampas.js'
 
@@ -60,8 +60,10 @@ function aprendidoDe(perfil, id) {
   }
   if (id === 'trampas') {
     const silenciadas = aprendido.trampasSilenciadas.map((t) => TRAMPAS[t]?.nombre.toLowerCase()).filter(Boolean)
-    return silenciadas.length ? `Ya no te preguntamos por: ${silenciadas.join(', ')}.`
-      : 'Si dices «No es así» seguido a una trampa, dejamos de preguntarla.'
+    const vistas = trampasFrecuentes(perfil.trampasConfirmadas).reduce((s, t) => s + t.veces, 0)
+    const reconocidas = vistas ? ` Reconociste ${vistas === 1 ? '1 trampa' : `${vistas} trampas`} en 30 días (solo el tipo, nunca la frase).` : ''
+    return (silenciadas.length ? `Ya no te preguntamos por: ${silenciadas.join(', ')}.`
+      : 'Si dices «No es así» seguido a una trampa, dejamos de preguntarla.') + reconocidas
   }
   if (id === 'tono') return aprendido.frasesCortas ? 'Reflexiones de una sola frase.' : 'Reflexiones de hasta dos frases. Pide «Más corto» y lo recordamos.'
   return aprendido.entrada === 'texto' ? 'Empiezas escribiendo.' : 'Empiezas hablando.'

@@ -13,6 +13,8 @@ import { RITMOS, TECNICAS, duracionRitmo, fraseDeCambio, ordenarTecnicas } from 
 import { crearGrabacion, decir } from '../voz/stt.js'
 import { sistemaPideMenosMovimiento, vibrar } from '../datos/accesibilidad.js'
 import { hayRiesgo } from '../datos/riesgo.js'
+import { mirarPensamiento } from '../datos/trampas.js'
+import { Trampa } from './Checkin.jsx'
 import { agregarPaso, alternarPaso, borrarTarea, cambiarQue, leerTarea, quitarPaso } from '../datos/tarea.js'
 
 const fechaLocal = (d) => d.toLocaleDateString('en-CA')
@@ -165,7 +167,7 @@ function Respirar({ cabecera, preferencias, capas, onTerminar, onOtra, onMasAyud
 }
 
 // B02 · ¿Qué te vendría bien? La favorita solo cambia el orden de la lista
-function Elegir({ cabecera, capas, favorita, onElegir, onMasAyuda }) {
+function Elegir({ cabecera, capas, favorita, onElegir, onPensamiento, onMasAyuda }) {
   return (
     <>
       <Escena clima="nublado" hy={150} suelo={230} flores="simples" brillo={[300, 80]} mar={false} capas={capas} cabecera={cabecera} alto={230}
@@ -189,6 +191,23 @@ function Elegir({ cabecera, capas, favorita, onElegir, onMasAyuda }) {
             </li>
           ))}
         </ul>
+        {onPensamiento && (
+          <>
+            <h2 className="etiqueta" id="herramientas-titulo">Si un pensamiento te da vueltas</h2>
+            <ul className="lista herramientas" aria-labelledby="herramientas-titulo">
+              <li>
+                <button type="button" className="fila tecnica" onClick={onPensamiento}>
+                  <span className="fila__icono"><Icono nombre="pensamiento" tam={22} /></span>
+                  <span className="fila__textos">
+                    <span className="fila__titulo">Mirar un pensamiento</span>
+                    <small className="fila__desc">1 min · Lo escribes y vemos si cae en una trampa común. Es una pregunta, no un diagnóstico.</small>
+                  </span>
+                  <span className="fila__chev"><Icono nombre="chev" tam={20} /></span>
+                </button>
+              </li>
+            </ul>
+          </>
+        )}
         <Enlace onClick={onMasAyuda} className="centrado">Necesito más ayuda</Enlace>
       </Suelo>
     </>
@@ -338,6 +357,63 @@ function Amiga({ cabecera, capas, frase, onRiesgo, onTerminar }) {
   )
 }
 
+// Mirar un pensamiento (voluntario): se escribe UN pensamiento y se mira con el detector de trampas del check-in.
+// Primero el riesgo (va a crisis); si hay trampa, la misma tarjeta del check-in; si no, una respuesta amable
+// y la pregunta de una amistad. El texto no se guarda: solo el tipo de trampa, si la persona dice «Sí, puede ser».
+function Pensamiento({ cabecera, capas, onRiesgo, onTrampa, onAmiga, onTerminar }) {
+  const [texto, setTexto] = useState('')
+  const [vista, setVista] = useState(null) // { resultado: 'trampa' | 'ninguna', trampa? }
+  const [si, setSi] = useState(false)
+  function mirar() {
+    const r = mirarPensamiento(texto)
+    if (r.resultado === 'riesgo') return onRiesgo()
+    if (r.resultado === 'vacio') return
+    setSi(false)
+    setVista(r)
+    window.scrollTo?.(0, 0)
+  }
+  const otro = () => { setTexto(''); setVista(null) }
+  if (vista?.resultado === 'trampa') {
+    const { trampa } = vista
+    return (
+      <Trampa cabecera={cabecera} capas={capas} clima="nublado" trampa={trampa} respondioSi={si} escrito
+        onSi={() => { onTrampa?.(trampa.tipo, 'si'); setSi(true) }}
+        onNo={() => { onTrampa?.(trampa.tipo, 'no'); onTerminar() }}
+        onAmiga={() => onAmiga(trampa.frase)} onSeguir={onTerminar} />
+    )
+  }
+  return (
+    <Escena clima="nublado" hy={700} suelo={812} flores="simples" brillo={[300, 120]} mar={false} capas={capas} cabecera={cabecera} className="escena--tarjeta">
+      <Garua estado={vista ? 'comprensiva' : 'curiosa'} tam={96} className="tarjeta__garua" />
+      <section className="tarjeta" aria-labelledby="pensamiento-titulo">
+        {!vista ? (
+          <>
+            <h1 id="pensamiento-titulo" className="sr">Mirar un pensamiento</h1>
+            <p className="cuerpo">Escribe un pensamiento que te da vueltas. Vemos si se parece a una trampa común de la mente.</p>
+            <label htmlFor="pensamiento" className="meta">Tu pensamiento · el texto no se guarda</label>
+            <textarea id="pensamiento" className="area" rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={280}
+              placeholder="Seguro que me va a ir mal en el parcial" />
+            <Boton disabled={!texto.trim()} onClick={mirar}>Mirar</Boton>
+          </>
+        ) : (
+          <>
+            <p className="meta">Escribiste</p>
+            <blockquote className="cita">«{texto.trim()}»</blockquote>
+            <h1 id="pensamiento-titulo" className="pregunta">No veo una trampa clara.</h1>
+            <p className="cuerpo" role="status">¿Quieres mirarlo igual con la pregunta de una amistad?</p>
+            <Boton icono="amiga" onClick={() => onAmiga(texto.trim())}>¿Qué le dirías a alguien que quieres?</Boton>
+            <div className="fila-enlaces fila-enlaces--extremos">
+              <Enlace onClick={otro}>Mirar otro</Enlace>
+              <Enlace onClick={onTerminar}>Listo por ahora</Enlace>
+            </div>
+          </>
+        )}
+        <p className="cap cap--centro"><Icono nombre="info" tam={16} />Sugerencia automática · no es un diagnóstico</p>
+      </section>
+    </Escena>
+  )
+}
+
 // 05 · ¿Cómo quedaste? Opcional: si no se eligen los dos climas, no se guarda nada
 function Despues({ cabecera, capas, antes, despues, setAntes, setDespues, onListo, onOtra, onSaltar }) {
   return (
@@ -401,16 +477,18 @@ function Resumen({ cabecera, capas, antes, despues, guardado, guardable, onVolve
   )
 }
 
-const TITULOS = { cuenta: null, respirar: null, elegir: 'Un respiro', tierra: 'Volver al presente', tarea: 'Partir la tarea', amiga: '¿Qué le dirías a alguien que quieres?', despues: null, resumen: 'Tu respiro' }
+const TITULOS = { cuenta: null, respirar: null, elegir: 'Un respiro', tierra: 'Volver al presente', tarea: 'Partir la tarea', amiga: '¿Qué le dirías a alguien que quieres?',
+  pensamiento: 'Mirar un pensamiento', despues: null, resumen: 'Tu respiro' }
 
 // cabecera(opciones) arma la cabecera de la app (cerrar/volver + ayuda contextual + «Ayuda ya»)
 export default function Refugio({ cabecera, preferencias, voz = { disponible: false }, favorita, inicial, guardable = true,
-  onPaso, onGuardar, onSalir, onRiesgo, onMasAyuda, onEmpezar }) {
-  const [paso, setPaso] = useState(inicial?.tecnica ?? 'respirar')
+  onPaso, onGuardar, onTrampa, onSalir, onRiesgo, onMasAyuda, onEmpezar }) {
+  const [paso, setPaso] = useState(inicial?.paso ?? inicial?.tecnica ?? 'respirar')
   const [antes, setAntes] = useState(null)
   const [despues, setDespues] = useState(null)
   const [tecnica, setTecnica] = useState(inicial?.tecnica ?? 'respirar')
   const [guardado, setGuardado] = useState(false)
+  const [frase, setFrase] = useState(inicial?.frase) // la frase que «¿Qué le dirías…?» cita (de una trampa o un pensamiento)
   const inicio = useRef(Date.now())
   const pregunto = useRef(false) // M4: «¿Cómo quedaste?» se pregunta una sola vez por visita al Refugio
 
@@ -433,7 +511,7 @@ export default function Refugio({ cabecera, preferencias, voz = { disponible: fa
   }
   const capas = preferencias.capas
   const cielo = (c) => (c ? climaEfectivo(c, preferencias) : c)
-  const enTecnica = ['tierra', 'tarea', 'amiga'].includes(paso)
+  const enTecnica = ['tierra', 'tarea', 'amiga', 'pensamiento'].includes(paso)
   const cab = cabecera({
     izquierda: enTecnica ? 'volver' : 'cerrar',
     etiquetaIzquierda: enTecnica ? 'Elegir otra técnica' : 'Salir del respiro',
@@ -444,10 +522,17 @@ export default function Refugio({ cabecera, preferencias, voz = { disponible: fa
   if (paso === 'respirar') {
     return <Respirar cabecera={cab} preferencias={preferencias} capas={capas} onTerminar={terminar} onOtra={() => ir('elegir')} onMasAyuda={onMasAyuda} />
   }
-  if (paso === 'elegir') return <Elegir cabecera={cab} capas={capas} favorita={favorita} onElegir={elegirTecnica} onMasAyuda={onMasAyuda} />
+  if (paso === 'elegir') {
+    return <Elegir cabecera={cab} capas={capas} favorita={favorita} onElegir={elegirTecnica} onPensamiento={() => ir('pensamiento')} onMasAyuda={onMasAyuda} />
+  }
+  if (paso === 'pensamiento') {
+    // Al terminar va directo al resumen: no es una de las 4 técnicas y no guarda antes/después
+    return <Pensamiento cabecera={cab} capas={capas} onRiesgo={onRiesgo} onTrampa={onTrampa}
+      onAmiga={(f) => { setFrase(f); elegirTecnica('amiga') }} onTerminar={() => ir('resumen')} />
+  }
   if (paso === 'tierra') return <Tierra cabecera={cab} capas={capas} voz={voz} onRiesgo={onRiesgo} onTerminar={terminar} />
   if (paso === 'tarea') return <Tarea cabecera={cab} capas={capas} voz={voz} onRiesgo={onRiesgo} onTerminar={terminar} />
-  if (paso === 'amiga') return <Amiga cabecera={cab} capas={capas} frase={inicial?.frase} onRiesgo={onRiesgo} onTerminar={terminar} />
+  if (paso === 'amiga') return <Amiga cabecera={cab} capas={capas} frase={frase} onRiesgo={onRiesgo} onTerminar={terminar} />
   if (paso === 'despues') {
     return <Despues cabecera={cab} capas={capas} antes={antes} despues={despues} setAntes={setAntes} setDespues={setDespues}
       onListo={listo} onOtra={() => ir('elegir')} onSaltar={() => ir('resumen')} />
