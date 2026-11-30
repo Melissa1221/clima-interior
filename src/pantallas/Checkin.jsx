@@ -58,7 +58,9 @@ export function Relato({ cabecera, capas, clima, climaVista, texto, onTexto, deV
         {errorMic && <p className="aviso-linea" role="alert"><Icono nombre="alert" tam={16} />{errorMic}</p>}
         <p className="cap">{deVoz
           ? <><Icono nombre="mic" tam={16} />Grabado · {mmss(duracion)} · solo en tu teléfono</>
-          : <><Icono nombre={clima ?? 'nublado'} tam={16} />Tu cielo de hoy · {etiquetaDe(clima)}</>}</p>
+          : clima
+            ? <><Icono nombre={clima} tam={16} />Tu cielo de hoy · {etiquetaDe(clima)}</>
+            : <><Icono nombre="info" tam={16} />Tu cielo lo eliges después, con un toque.</>}</p>
         <h1 className="pregunta relato__titulo"><label id="relato-titulo" htmlFor="relato">{deVoz ? 'Lo que entendí' : '¿Cómo fue tu día?'}</label></h1>
         {deVoz && <p className="meta">Corrígelo si algo no es así, antes de que lo lea la IA.</p>}
         <textarea id="relato" className="area" value={texto} onChange={(e) => onTexto(e.target.value)} rows={5}
@@ -71,6 +73,30 @@ export function Relato({ cabecera, capas, clima, climaVista, texto, onTexto, deV
         <p className="cap cap--centro"><Icono nombre="info" tam={16} />La IA lo leerá solo cuando toques «Listo».</p>
       </div>
     </Escena>
+  )
+}
+
+// Contaste el día sin elegir cielo: se pregunta aquí, antes de las emociones. Un toque elige y sigue
+// (botones, no radios: con flechas no se avanzaría sin querer). Así todo relato guarda su clima.
+export function ElegirCielo({ cabecera, capas, onElegir }) {
+  return (
+    <>
+      <Escena clima="nublado" hy={250} suelo={360} flores="simples" brillo={[90, 150]} capas={capas} cabecera={cabecera} className="escena--emociones"
+        garua={{ estado: 'curiosa', tam: 132, izq: 16, x: 'auto', y: 4 }}>
+        <p className="burbuja burbuja--izq burbuja--derecha display-s">Gracias por contármelo.</p>
+      </Escena>
+      <Suelo matas={false}>
+        <h1 id="cielo-titulo" className="pregunta">¿Qué cielo se parece a tu día?</h1>
+        <div className="climas" role="group" aria-labelledby="cielo-titulo">
+          {CLIMAS.map((c) => (
+            <button key={c.id} type="button" className={`tok tok--${c.id}`} onClick={() => onElegir(c.id)}>
+              <Icono nombre={c.id} tam={26} /><span className="tok__lbl">{c.etiqueta}</span>
+            </button>
+          ))}
+        </div>
+        <p className="cap"><Icono nombre="info" tam={16} />Un toque y seguimos. Después eliges lo que sientes.</p>
+      </Suelo>
+    </>
   )
 }
 

@@ -34,6 +34,12 @@ const PANTALLAS = {
     await p.getByRole('radio', { name: /Lluvia/ }).click()
     await p.getByRole('button', { name: /Escribir/ }).first().click()
   },
+  'elegir cielo tras el relato': async (p) => {
+    await p.getByRole('button', { name: 'Escribir' }).click()
+    await p.getByRole('textbox').fill('Hoy fue un día largo')
+    await p.getByRole('button', { name: 'Listo' }).click()
+    await p.getByRole('heading', { name: '¿Qué cielo se parece a tu día?' }).waitFor()
+  },
   'te escucho': async (p) => {
     await p.evaluate(() => { window.__dictado = 'hola' })
     await p.getByRole('radio', { name: /Lluvia/ }).click()
