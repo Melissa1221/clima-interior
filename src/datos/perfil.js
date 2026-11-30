@@ -35,7 +35,7 @@ export const CATEGORIAS = {
   tono: 'Cómo te habla el asistente',
   entrada: 'Si prefieres hablar o escribir',
   refugio: 'Técnicas que te ayudan',
-  trampas: 'Trampas que no te suenan',
+  trampas: 'Trampas de pensamiento',
 }
 
 const FALLOS_MIC_PARA_TEXTO = 2
@@ -46,6 +46,8 @@ const INICIAL = {
   registros: [],
   // Cada uso del Refugio: { fecha, tecnica, antes, despues, segundos }. Sin texto de lo que se dijo.
   refugios: [],
+  // Trampas que la persona reconoció con «Sí, puede ser»: { fecha, tipo }. Nunca la frase. Solo en el teléfono.
+  trampasConfirmadas: [],
   refugioSaltado: null, // fecha en que dijo «Ahora no» a la oferta: ese día no se vuelve a ofrecer (HU-30 Esc. 2)
   preferencias: PREFERENCIAS,
   privacidad: PRIVACIDAD,
@@ -72,6 +74,7 @@ function combinar(base, guardado) {
   salida.aprendizaje.trampas = { ...(g.aprendizaje?.trampas ?? {}) }
   if (!Array.isArray(salida.aprendido.trampasSilenciadas)) salida.aprendido.trampasSilenciadas = []
   if (!Array.isArray(salida.refugios)) salida.refugios = []
+  if (!Array.isArray(salida.trampasConfirmadas)) salida.trampasConfirmadas = []
   if (!Array.isArray(salida.registros)) salida.registros = []
   if (!Array.isArray(salida.cambios)) salida.cambios = []
   return salida
@@ -197,6 +200,7 @@ export function restablecer(perfil, categoria) {
   if (categoria === 'trampas') {
     p.aprendizaje.trampas = {}
     p.aprendido.trampasSilenciadas = []
+    p.trampasConfirmadas = []
   }
   p.cambios = anotar(perfil, `Se borró: ${CATEGORIAS[categoria] ?? categoria}`, 'Lo pediste tú')
   return persistir(p)
@@ -280,8 +284,10 @@ export const tecnicaFavorita = (perfil) => (perfil.personalizacion.refugio ? per
 export const saltarOfertaRefugio = (perfil, fecha) => persistir({ ...perfil, refugioSaltado: fecha })
 
 // La persona responde a la tarjeta de trampa. Si dice «No es así» varias veces a un mismo tipo, la app deja de
-// preguntarlo (y lo anota). Con la categoría apagada no se guarda nada.
-export function registrarTrampa(perfil, tipo, respuesta) {
+// preguntarlo (y lo anota). Un «Sí, puede ser» guarda la fecha y el tipo (nunca la frase) para «Tus trampas
+// frecuentes». Con la categoría apagada no se guarda nada.
+const MAX_CONFIRMADAS = 200
+export function registrarTrampa(perfil, tipo, respuesta, fecha = new Date().toLocaleDateString('en-CA')) {
   if (!perfil.personalizacion.trampas || !TRAMPAS[tipo]) return perfil
   const previo = perfil.aprendizaje.trampas[tipo] ?? { si: 0, no: 0 }
   const cuenta = { ...previo, [respuesta === 'si' ? 'si' : 'no']: previo[respuesta === 'si' ? 'si' : 'no'] + 1 }
@@ -291,7 +297,26 @@ export function registrarTrampa(perfil, tipo, respuesta) {
     aprendido = { ...aprendido, trampasSilenciadas: [...aprendido.trampasSilenciadas, tipo] }
     cambios = anotar(perfil, `Ya no te preguntamos por «${TRAMPAS[tipo].nombre.toLowerCase()}»`, `Dijiste «No es así» ${cuenta.no} veces`)
   }
-  return persistir({ ...perfil, aprendizaje, aprendido, cambios })
+  const trampasConfirmadas = respuesta === 'si'
+    ? [...perfil.trampasConfirmadas, { fecha, tipo }].slice(-MAX_CONFIRMADAS)
+    : perfil.trampasConfirmadas
+  return persistir({ ...perfil, aprendizaje, aprendido, cambios, trampasConfirmadas })
+}
+
+// Tus trampas frecuentes: cuántas veces reconociste cada tipo en los últimos 30 días (hoy incluido), de más a
+// menos. Sin juicio ni metas: solo para que la reconozcas cuando vuelva. Sin datos, lista vacía.
+export function trampasFrecuentes(confirmadas = [], hoy = new Date()) {
+  const desde = new Date(hoy)
+  desde.setDate(desde.getDate() - 29)
+  const limite = desde.toLocaleDateString('en-CA')
+  const cuenta = {}
+  for (const { fecha, tipo } of confirmadas) {
+    if (TRAMPAS[tipo] && fecha >= limite) cuenta[tipo] = (cuenta[tipo] ?? 0) + 1
+  }
+  const orden = Object.keys(TRAMPAS)
+  return Object.entries(cuenta)
+    .sort((a, b) => b[1] - a[1] || orden.indexOf(a[0]) - orden.indexOf(b[0]))
+    .map(([tipo, veces]) => ({ tipo, veces }))
 }
 
 export const trampasSilenciadas = (perfil) => (perfil.personalizacion.trampas ? perfil.aprendido.trampasSilenciadas : [])

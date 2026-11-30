@@ -78,6 +78,43 @@ test('mirar un pensamiento con riesgo va a crisis antes que a cualquier trampa',
   await expect(page.getByText(/Posible trampa/)).toHaveCount(0)
 })
 
+test('tus trampas frecuentes: solo las reconocidas, ocultas en el ejemplo y se olvidan desde Perfil', async ({ page }) => {
+  // con un día guardado, sin trampas reconocidas, la sección no aparece
+  await page.getByRole('radio', { name: /Nublado/ }).click()
+  await page.getByRole('button', { name: 'Guardar así' }).click()
+  await page.getByRole('button', { name: 'Hasta mañana' }).click()
+  await page.getByRole('button', { name: /Historial/ }).click()
+  await expect(page.getByText('1 día registrado')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Tus trampas frecuentes' })).toHaveCount(0)
+  // «No es así» no cuenta; «Sí, puede ser» sí
+  await page.getByRole('button', { name: 'Inicio', exact: true }).click()
+  await mirar(page, 'Seguro que voy a jalar el parcial')
+  await page.getByRole('button', { name: 'No es así' }).click()
+  await page.getByRole('button', { name: 'Volver al inicio' }).last().click()
+  await mirar(page, 'No voy a poder terminar a tiempo')
+  await page.getByRole('button', { name: 'Sí, puede ser' }).click()
+  await page.getByRole('button', { name: 'Seguir' }).click()
+  await page.getByRole('button', { name: 'Volver al inicio' }).last().click()
+  await page.getByRole('button', { name: /Historial/ }).click()
+  const seccion = page.getByRole('region', { name: 'Tus trampas frecuentes' })
+  await expect(seccion).toBeVisible()
+  await expect(seccion.getByText('Adivinar el futuro')).toBeVisible()
+  await expect(seccion.getByText('1 vez')).toBeVisible()
+  // los datos de ejemplo no se mezclan con los tuyos
+  await page.getByRole('button', { name: 'Ver ejemplo' }).click()
+  await expect(page.getByRole('heading', { name: 'Tus trampas frecuentes' })).toHaveCount(0)
+  // «Olvidar» en Lo que sabe de ti las borra
+  page.on('dialog', (d) => d.accept())
+  await page.getByRole('button', { name: 'Perfil', exact: true }).click()
+  await page.getByRole('button', { name: /Lo que sabe de ti/ }).click()
+  await expect(page.getByText(/Reconociste 1 trampa en 30 días/)).toBeVisible()
+  await page.getByRole('button', { name: 'Olvidar trampas de pensamiento' }).click()
+  expect((await leerPerfil(page)).trampasConfirmadas).toEqual([])
+  await page.getByRole('button', { name: /Historial/ }).click()
+  await expect(page.getByText('1 día registrado')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Tus trampas frecuentes' })).toHaveCount(0)
+})
+
 test('a un toque desde el inicio: cuenta de 3 s, respirar con la lluvia y, al final, cómo quedaste (HU-30 Esc. 1)', async ({ page }) => {
   // gratis, sin elegir el clima del día ni responder nada antes
   await expect(page.getByRole('button', { name: 'Necesito un respiro' })).toBeEnabled()

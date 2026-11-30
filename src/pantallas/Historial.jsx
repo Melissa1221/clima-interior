@@ -6,6 +6,7 @@ import { Boton, Enlace } from '../componentes/Ui.jsx'
 import { Escena, Suelo } from '../componentes/Escena.jsx'
 import { CLIMAS, DESCRIPCION } from '../datos/climas.js'
 import { TECNICAS, fraseResumen, resumenRefugios } from '../datos/refugio.js'
+import { TRAMPAS } from '../datos/trampas.js'
 import Garua, { POSE_DE_CLIMA } from '../mundo/Garua.jsx'
 
 const etiquetaDe = (id) => CLIMAS.find((c) => c.id === id)?.etiqueta ?? ''
@@ -52,6 +53,25 @@ export function LoQueTeAyudo({ refugios }) {
   )
 }
 
+// Tus trampas frecuentes: las que reconociste con «Sí, puede ser» en 30 días. Sin juicio; oculto si no hay datos.
+export function TrampasFrecuentes({ trampas = [] }) {
+  if (!trampas.length) return null
+  return (
+    <section className="ayudo" aria-labelledby="trampas-titulo">
+      <h2 id="trampas-titulo" className="titulo-s">Tus trampas frecuentes</h2>
+      <p className="meta">Las que reconociste en los últimos 30 días. A todas las mentes les pasa; verlas ayuda a notarlas cuando vuelven.</p>
+      <ul className="lista">
+        {trampas.map(({ tipo, veces }) => (
+          <li key={tipo} className="fila fila--columna">
+            <span className="fila__titulo">{TRAMPAS[tipo].nombre}</span>
+            <small className="fila__desc">{veces === 1 ? '1 vez' : `${veces} veces`}</small>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 // 30 días alineados por día de la semana (L a D)
 function Calendario({ dias, onDia, onVacio }) {
   const hoy = new Date().toLocaleDateString('en-CA')
@@ -88,7 +108,7 @@ function Calendario({ dias, onDia, onVacio }) {
   )
 }
 
-export function Historial({ cabecera, dias, demo, registros, refugios, onDia, onAlternarDemo }) {
+export function Historial({ cabecera, dias, demo, registros, refugios, trampas = [], onDia, onAlternarDemo }) {
   const [vacio, setVacio] = useState(null)
   const hoy = new Date().toLocaleDateString('en-CA')
   // B14: rango corto («28 oct – 26 nov») para que la cabecera no se parta en dos líneas
@@ -110,6 +130,7 @@ export function Historial({ cabecera, dias, demo, registros, refugios, onDia, on
           : `${fechaLarga(vacio)}: sin registro. Está bien, no es un fallo.`}</p>}
         <p className="cap"><Icono nombre="info" tam={16} />Los días sin registro no son un fallo: el cielo sigue despejado.</p>
         <LoQueTeAyudo refugios={refugios} />
+        <TrampasFrecuentes trampas={trampas} />
       </section>
     </div>
   )
