@@ -41,6 +41,43 @@ test('las técnicas se encuentran desde el inicio, sin pasar por la respiración
   await expect(page.getByRole('button', { name: 'Guardar así' })).toBeVisible()
 })
 
+// Mirar un pensamiento: voluntario, desde las herramientas del inicio
+async function mirar(page, texto) {
+  await page.getByRole('button', { name: 'Herramientas para cuando lo necesites' }).click()
+  await page.getByRole('button', { name: /Mirar un pensamiento/ }).click()
+  await page.getByLabel(/Tu pensamiento/).fill(texto)
+  await page.getByRole('button', { name: 'Mirar', exact: true }).click()
+}
+
+test('mirar un pensamiento con trampa: la misma pregunta del check-in y se anota solo el tipo', async ({ page }) => {
+  await mirar(page, 'Seguro que voy a jalar el parcial')
+  await expect(page.getByText('Posible trampa · adivinar el futuro')).toBeVisible()
+  await expect(page.getByText('Escribiste')).toBeVisible()
+  await page.getByRole('button', { name: 'Sí, puede ser' }).click()
+  await expect(page.getByRole('heading', { name: /Qué pruebas tienes/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Seguir' }).click()
+  await expect(page.getByRole('button', { name: 'Volver al inicio' }).last()).toBeVisible()
+  const p = await leerPerfil(page)
+  expect(p.aprendizaje.trampas.adivinar_futuro).toEqual({ si: 1, no: 0 })
+  expect(JSON.stringify(p)).not.toContain('jalar el parcial') // el texto no se guarda
+  expect(p.refugios).toEqual([])
+})
+
+test('mirar un pensamiento sin trampa: responde amable y ofrece la pregunta de una amistad', async ({ page }) => {
+  await mirar(page, 'Hoy no avancé con la tesis')
+  await expect(page.getByRole('heading', { name: 'No veo una trampa clara.' })).toBeVisible()
+  await expect(page.getByText('¿Quieres mirarlo igual con la pregunta de una amistad?')).toBeVisible()
+  await page.getByRole('button', { name: '¿Qué le dirías a alguien que quieres?' }).click()
+  await expect(page.getByText('«Hoy no avancé con la tesis»')).toBeVisible()
+  await expect(page.getByText('Imagina que alguien que quieres te dice')).toBeVisible()
+})
+
+test('mirar un pensamiento con riesgo va a crisis antes que a cualquier trampa', async ({ page }) => {
+  await mirar(page, 'seguro que voy a jalar, no quiero seguir viviendo')
+  await expect(page.getByRole('heading', { name: 'Mereces apoyo ahora mismo' })).toBeVisible()
+  await expect(page.getByText(/Posible trampa/)).toHaveCount(0)
+})
+
 test('a un toque desde el inicio: cuenta de 3 s, respirar con la lluvia y, al final, cómo quedaste (HU-30 Esc. 1)', async ({ page }) => {
   // gratis, sin elegir el clima del día ni responder nada antes
   await expect(page.getByRole('button', { name: 'Necesito un respiro' })).toBeEnabled()

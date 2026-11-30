@@ -97,6 +97,8 @@ const AYUDA = {
     'Marca cada paso al terminarlo. La lista se queda en este teléfono hasta que la borres.'],
   'refugio:amiga': ['Imagina que alguien que quieres te cuenta esto. Lo que le dirías suele ser más justo que lo que te dices.',
     'Lo que escribas aquí no se guarda.'],
+  'refugio:pensamiento': ['Escribe un pensamiento que te da vueltas. La app busca trampas comunes de la mente y te lo pregunta; tú decides si te suena.',
+    'Es una sugerencia automática, no un diagnóstico. El texto no se guarda; si dices «Sí, puede ser», se anota solo el tipo de trampa.'],
   'refugio:despues': ['Si quieres, elige cómo estabas y cómo quedaste. Se guarda solo el clima de antes y de después, nunca lo que dijiste.'],
   'refugio:resumen': ['En Historial, «Lo que te ayudó» junta tus respiros, sin rachas ni metas.'],
 }
@@ -532,6 +534,7 @@ export default function App() {
           <Refugio key={JSON.stringify(refugio)} cabecera={cabecera} preferencias={preferencias} favorita={tecnicaFavorita(perfil)} inicial={refugio}
             guardable={refugio?.guardable} voz={{ disponible: estadoVoz() === 'ok', local: !privacidadEfectiva().transcribirEnInternet }}
             onPaso={setPasoRefugio} onGuardar={(r) => setPerfil((p) => guardarRefugio(p, r))} onSalir={reiniciar}
+            onTrampa={refugio?.guardable ? (tipo, r) => setPerfil((p) => registrarTrampa(p, tipo, r)) : undefined}
             onRiesgo={() => abrirCrisis('detector')} onMasAyuda={() => abrirCrisis('boton')} onEmpezar={() => ir('bienvenida')} />
         )}
 

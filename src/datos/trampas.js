@@ -166,6 +166,17 @@ export const estaEnElRelato = (frase, texto) => {
   return f.length >= 4 && sinTildes(texto).replace(/[«»"'.,;:!?¡¿]/g, '').replace(/\s+/g, ' ').includes(f)
 }
 
+// «Mirar un pensamiento» (herramienta voluntaria): la persona escribe UN pensamiento y se mira con el mismo
+// detector del check-in. El riesgo va primero, siempre: con riesgo no se busca ninguna trampa.
+// resultado: 'vacio' | 'riesgo' | 'trampa' (con la trampa) | 'ninguna'
+export function mirarPensamiento(texto) {
+  const t = String(texto ?? '').trim()
+  if (!t) return { resultado: 'vacio' }
+  if (hayRiesgo(t)) return { resultado: 'riesgo' }
+  const [trampa] = detectarTrampas(t, { max: 1 })
+  return trampa ? { resultado: 'trampa', trampa } : { resultado: 'ninguna' }
+}
+
 // Qué trampa mostrar en la tarjeta: como máximo UNA por check-in, nunca con riesgo, y nunca una que la
 // persona ya descartó varias veces (si la categoría de aprendizaje está activa).
 export function trampaParaMostrar(texto, trampas = [], silenciadas = []) {

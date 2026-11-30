@@ -1,7 +1,7 @@
 // Casos de prueba tomados de la validación UX (cl-uni/docs/2026-2/cursos/ihc/proyecto/validacion/01-voces-estudiantes.md §1).
 // Las frases en español son literales de foros y tesis; las peruanas («jalar», «me botan») son las que pidió el equipo.
 import { describe, it, expect } from 'vitest'
-import { detectarTrampas, estaEnElRelato, trampaParaMostrar, TIPOS_TRAMPA, TRAMPAS } from '../src/datos/trampas.js'
+import { detectarTrampas, estaEnElRelato, mirarPensamiento, trampaParaMostrar, TIPOS_TRAMPA, TRAMPAS } from '../src/datos/trampas.js'
 
 const tipo = (t) => detectarTrampas(t)[0]?.tipo
 
@@ -100,4 +100,19 @@ describe('la crisis va antes que las trampas (00-síntesis §8)', () => {
 describe('estaEnElRelato', () => {
   it('acepta la frase aunque cambien tildes y mayúsculas', () => expect(estaEnElRelato('Seguro que voy a jalar', 'seguro que voy a jalar el parcial')).toBe(true))
   it('rechaza paráfrasis que la persona no dijo', () => expect(estaEnElRelato('voy a fracasar en todo', 'seguro que voy a jalar')).toBe(false))
+})
+
+describe('mirarPensamiento (herramienta voluntaria)', () => {
+  it('el riesgo va primero, aunque la frase también calce en una trampa', () => {
+    expect(mirarPensamiento('seguro que voy a jalar y no quiero seguir viviendo')).toEqual({ resultado: 'riesgo' })
+  })
+  it('con una trampa devuelve la primera, citando las palabras de la persona', () => {
+    expect(mirarPensamiento('Seguro que voy a jalar el parcial')).toEqual({
+      resultado: 'trampa', trampa: { tipo: 'adivinar_futuro', frase: 'Seguro que voy a jalar el parcial' },
+    })
+  })
+  it('sin trampa clara lo dice, y vacío no mira nada', () => {
+    expect(mirarPensamiento('Hoy almorcé con mi hermana')).toEqual({ resultado: 'ninguna' })
+    expect(mirarPensamiento('   ')).toEqual({ resultado: 'vacio' })
+  })
 })

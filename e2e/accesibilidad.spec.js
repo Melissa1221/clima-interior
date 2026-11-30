@@ -111,6 +111,18 @@ const PANTALLAS = {
     await p.getByRole('radiogroup', { name: 'Cómo estás ahora' }).getByRole('radio', { name: /Nublado/ }).click()
     await p.getByRole('button', { name: 'Listo' }).click()
   },
+  'herramientas desde el inicio': async (p) => p.getByRole('button', { name: 'Herramientas para cuando lo necesites' }).click(),
+  'mirar un pensamiento': async (p) => {
+    await p.getByRole('button', { name: 'Herramientas para cuando lo necesites' }).click()
+    await p.getByRole('button', { name: /Mirar un pensamiento/ }).click()
+    await p.getByLabel(/Tu pensamiento/).fill('Hoy no avancé')
+  },
+  'mirar un pensamiento: sin trampa clara': async (p) => {
+    await p.getByRole('button', { name: 'Herramientas para cuando lo necesites' }).click()
+    await p.getByRole('button', { name: /Mirar un pensamiento/ }).click()
+    await p.getByLabel(/Tu pensamiento/).fill('Hoy no avancé')
+    await p.getByRole('button', { name: 'Mirar', exact: true }).click()
+  },
   'trampa de pensamiento': async (p) => {
     await p.getByRole('radio', { name: /Lluvia/ }).click()
     await p.getByRole('button', { name: /Escribir/ }).first().click()

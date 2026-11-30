@@ -259,14 +259,15 @@ export function TarjetaInstalar({ onAgregar, onCerrar }) {
 }
 
 // 05 · Mirar un pensamiento: valida primero, cita la frase y pregunta (nunca diagnostica)
-export function Trampa({ cabecera, capas, clima, trampa, respondioSi, onSi, onNo, onAmiga, onSeguir }) {
+// escrito: viene de «Mirar un pensamiento» (lo escribió para mirarlo), no del relato del día
+export function Trampa({ cabecera, capas, clima, trampa, respondioSi, escrito = false, onSi, onNo, onAmiga, onSeguir }) {
   const t = TRAMPAS[trampa.tipo]
   return (
     <Escena clima={clima} hy={620} suelo={760} flores="simples" brillo={[80, 140]} mar={false} capas={capas} cabecera={cabecera} className="escena--trampa">
       <Garua estado="curiosa" tam={92} className="trampa__garua" />
       <article className="tarjeta trampa" aria-labelledby="trampa-titulo">
         <p className="trampa__chip">Posible trampa · {t.nombre.toLowerCase()}</p>
-        <p className="meta trampa__k">Me dijiste</p>
+        <p className="meta trampa__k">{escrito ? 'Escribiste' : 'Me dijiste'}</p>
         <blockquote className="cita trampa__frase">«{trampa.frase}»</blockquote>
         {!respondioSi ? (
           <>
