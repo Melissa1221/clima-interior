@@ -1,11 +1,14 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { proponerEmociones, proveedorActivo, proveedorSegunPermiso } from './llm/index.js'
-import { crearGrabacion, decir, sttDisponible, transcripcionLocalDisponible } from './voz/stt.js'
+import { crearGrabacion, decir, sttDisponible, transcripcionLocalDisponible } from './voz/index.js'
 import { combinarConfianza, necesitaRevision } from './voz/confianza.js'
+import { useLectura } from './voz/Subtitulo.jsx'
+import { usePaisajeQueEscucha } from './mundo/escucha.js'
+import { useModoLiviano } from './mundo/liviano.js'
 import {
   leerPerfil, guardarRegistro, guardarAjustes, guardarPreferencias, alternarCapa, borrarTodo, registrarFalloMic, pedirMasCorto,
   personalizarPropuesta, contextoParaLLM, notaDeRitmo, empiezaEscribiendo, cambiarCategoria, restablecer,
-  guardarRefugio, tecnicaFavorita, saltarOfertaRefugio, registrarTrampa, trampasSilenciadas, trampasFrecuentes, guardarCierre,
+  registrarPaisajeLiviano, tonoDelPaisaje, guardarRefugio, tecnicaFavorita, saltarOfertaRefugio, registrarTrampa, trampasSilenciadas, trampasFrecuentes, guardarCierre,
 } from './datos/perfil.js'
 import { trampaParaMostrar } from './datos/trampas.js'
 import { debeOfrecerRefugio } from './datos/refugio.js'
@@ -17,7 +20,7 @@ import { DESCRIPCION, climaEfectivo } from './datos/climas.js'
 import { diasRegistrados, fechaLocal, registrosDelDia, treintaDias } from './datos/historial.js'
 import { ofrecerCierre, pasoInicialCierre, tresPalabras } from './datos/cierre.js'
 import { Ayuda, Cabecera, Pestanas } from './componentes/Ui.jsx'
-import { TemaNoche } from './componentes/Escena.jsx'
+import { TemaNoche, TonoPaisaje } from './componentes/Escena.jsx'
 import { Bienvenida, Menor } from './pantallas/Bienvenida.jsx'
 import Inicio from './pantallas/Inicio.jsx'
 import { Despedida, ElegirCielo, Emociones, Escuchando, Guardado, Pensando, PredecibleComo, Relato, Trampa } from './pantallas/Checkin.jsx'
@@ -155,6 +158,7 @@ export default function App() {
   const [ofertaVista, setOfertaVista] = useState(false)
   const [pasoCierre, setPasoCierre] = useState('palabras') // ritual de cierre (RF-30)
   const rec = useRef(null)
+  const lectura = useLectura() // RF-09: lectura de la reflexión con subtítulo
   const orden = useRef(null) // última versión de «ejecutar orden de voz», para el dictado en curso
   const ultimaOrden = useRef(null)
   const consulta = useRef(0) // invalida respuestas del LLM que llegan después de salir
@@ -176,6 +180,16 @@ export default function App() {
     html.dataset.tema = tema
     html.dataset.movimiento = preferencias.movimientoReducido ? 'reducido' : 'normal'
   }, [preferencias.tamanoTexto, preferencias.movimientoReducido, tema])
+
+  // RNF-17: si el paisaje no llega a 30 FPS durante 3 s, pasa solo al modo liviano (y queda anotado en el perfil)
+  const liviano = perfil.aprendido.paisajeLiviano
+  useModoLiviano(!liviano && !preferencias.movimientoReducido && !sistemaPideMenosMovimiento(), (fps) => setPerfil((p) => registrarPaisajeLiviano(p, fps)))
+  useEffect(() => {
+    document.documentElement.dataset.paisaje = liviano ? 'liviano' : 'completo'
+  }, [liviano])
+
+  // RF-31: mientras grabas, el paisaje reacciona al volumen de tu voz (nunca con movimiento reducido)
+  usePaisajeQueEscucha(grabando && pantalla === 'contar' && !preferencias.movimientoReducido && !sistemaPideMenosMovimiento())
 
   // Pista a los 12 s de silencio: en texto, en voz y con vibración (S10, RF-35)
   useEffect(() => {
@@ -223,6 +237,9 @@ export default function App() {
     const t = crisis ? 'Apoyo ahora' : TITULO_DOC[pantalla]
     document.title = t ? `${t} · Clima Interior` : 'Clima Interior'
   }, [pantalla, crisis])
+
+  // La lectura en voz alta se corta al salir de la pantalla que la mostraba
+  useEffect(() => { if (pantalla !== 'guardado') lectura.detener() }, [pantalla]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const ir = (p) => { setPantalla(p); window.scrollTo?.(0, 0) }
   const cambiarAjustes = (grupo) => (cambios) => setPerfil((p) => guardarAjustes(p, grupo, cambios))
@@ -389,6 +406,7 @@ export default function App() {
   // HU-08: la persona corrige el tono; al tercer pedido el perfil lo recuerda
   function masCorto() {
     setPerfil(pedirMasCorto)
+    lectura.detener()
     setPropuesta((p) => ({ ...p, reflexion: fraseMasSignificativa(p.reflexion, texto) }))
   }
 
@@ -506,10 +524,12 @@ export default function App() {
     )
   }
   const cab = cabecera()
+  const reflexionVista = propuesta ? (predecible ? propuesta.reflexion.split(' ').slice(0, 80).join(' ') : propuesta.reflexion) : null
   const registrosDetalle = detalle ? registrosDelDia(demo ?? perfil.registros, detalle) : []
 
   return (
     <TemaNoche.Provider value={noche}>
+    <TonoPaisaje.Provider value={tonoDelPaisaje(perfil)}>
       {/* B12: con teclado se salta la cabecera y va directo al título de la pantalla */}
       {!crisis && <a href="#contenido" className="saltar" onClick={(e) => { e.preventDefault(); enfocar('main h1') }}>Saltar al contenido</a>}
       <main id="contenido" className={`app ${PESTANA_DE[pantalla] && completo ? 'app--nav' : ''}`} hidden={Boolean(crisis)} aria-hidden={crisis ? true : undefined}
@@ -558,9 +578,9 @@ export default function App() {
         )}
         {pantalla === 'guardado' && (
           <Guardado cabecera={cab} capas={capas} clima={clima} climaVista={climaVista} emociones={ultimo?.emocion_declarada}
-            reflexion={propuesta ? (predecible ? propuesta.reflexion.split(' ').slice(0, 80).join(' ') : propuesta.reflexion) : null}
+            reflexion={reflexionVista} palabraLeida={lectura.palabra}
             oferta={ofrecerRefugio} tarjeta={tarjeta} preferencias={preferencias}
-            onEscuchar={() => decir(propuesta?.reflexion ?? '')} onMasCorto={masCorto} onRespiro={() => abrirRefugio()}
+            onEscuchar={() => lectura.leer(reflexionVista ?? '')} onMasCorto={masCorto} onRespiro={() => abrirRefugio()}
             onAhoraNo={() => { setOfertaVista(true); setPerfil((p) => saltarOfertaRefugio(p, hoy)) }} onListo={reiniciar} onCierre={abrirCierre}
             onTarjeta={{ cambiar: cambiarPreferencias, mas: () => { setTarjeta(null); ir('accesibilidad') }, cerrar: () => setTarjeta(null), instalar }} />
         )}
@@ -640,6 +660,7 @@ export default function App() {
         </Ayuda>
       )}
       {crisis && <Crisis origen={crisis} onVolver={cerrarCrisis} />}
+    </TonoPaisaje.Provider>
     </TemaNoche.Provider>
   )
 }

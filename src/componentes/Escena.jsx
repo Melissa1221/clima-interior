@@ -8,14 +8,17 @@ import Garua from '../mundo/Garua.jsx'
 // Tema noche de la app: todas las escenas pintan el cielo de noche, así los textos claros del tema siempre
 // quedan sobre un fondo oscuro (antes el Refugio dejaba el cielo de día con letras claras, 1,5:1).
 export const TemaNoche = createContext(false)
+// RF-22: tono de la paleta que el paisaje aprendió de tus días ('calido' | 'fresco' | 'suave' | null)
+export const TonoPaisaje = createContext(null)
 
 // clima: el cielo; hy: la línea del horizonte en el lienzo de 375; garua: { estado, tam, x, y, animacion, etiqueta }
 // (x, y = distancia de Garúa al borde derecho y al suelo, como en las pantallas de diseño)
 export function Escena({ clima = 'nublado', hy = 300, suelo, flores = 'inicio', brillo, mar, lluvia, noche, capas, garua, cabecera, children, className = '', alto }) {
   const temaNoche = useContext(TemaNoche)
+  const tono = useContext(TonoPaisaje)
   return (
     <div className={`escena paisaje paisaje--${clima} ${className}`} style={alto ? { minHeight: alto } : undefined}>
-      <Mundo clima={clima} hy={hy} suelo={suelo} flores={flores} brillo={brillo} mar={mar} lluvia={lluvia} noche={noche ?? temaNoche} capas={capas}
+      <Mundo clima={clima} hy={hy} suelo={suelo} flores={flores} brillo={brillo} mar={mar} lluvia={lluvia} noche={noche ?? temaNoche} capas={capas} tono={tono}
         descripcion={DESCRIPCION[clima] ?? undefined} />
       {cabecera}
       <div className="escena__cuerpo">{children}</div>

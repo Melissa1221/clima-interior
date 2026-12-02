@@ -131,6 +131,9 @@
 .burbuja--reflexion { max-width: 100% !important; padding: 18px 20px 10px; }
 .burbuja--reflexion::after { right: 64px; }
 .reflexion { font-family: var(--serif); }
+/* RF-09: subtítulo de la lectura en voz alta. Fondo y subrayado, no solo color (WCAG 1.4.1) */
+.palabra--leida { background: #F6E2B8; color: #1F2A33; border-radius: 4px; box-shadow: 0 0 0 2px #F6E2B8; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+[data-tema='noche'] .palabra--leida { background: #2F4F63; color: #F4F7FA; box-shadow: 0 0 0 2px #2F4F63; }
 .reflexion__herramientas { display: flex; gap: 4px; margin: 6px -8px 0; }
 .guardado__titulo { display: flex; align-items: center; gap: 8px; font-size: var(--t-question); font-weight: 500; }
 .guardado__titulo .icono { color: var(--primary); }
@@ -379,3 +382,6 @@
   .app { box-shadow: 0 0 0 1px var(--hair), 0 30px 80px -40px rgba(15, 23, 32, .55); }
   .nav { border-inline: 1px solid var(--hair); }
 }
+
+/* RF-44 · Poner como fondo del día */
+.fondo-dia { display: grid; gap: 8px; margin-top: 20px; }
