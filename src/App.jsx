@@ -8,7 +8,7 @@ import { useModoLiviano } from './mundo/liviano.js'
 import {
   leerPerfil, guardarRegistro, guardarAjustes, guardarPreferencias, alternarCapa, borrarTodo, registrarFalloMic, pedirMasCorto,
   personalizarPropuesta, contextoParaLLM, notaDeRitmo, empiezaEscribiendo, cambiarCategoria, restablecer,
-  registrarPaisajeLiviano, guardarRefugio, tecnicaFavorita, saltarOfertaRefugio, registrarTrampa, trampasSilenciadas, trampasFrecuentes,
+  registrarPaisajeLiviano, tonoDelPaisaje, guardarRefugio, tecnicaFavorita, saltarOfertaRefugio, registrarTrampa, trampasSilenciadas, trampasFrecuentes,
 } from './datos/perfil.js'
 import { trampaParaMostrar } from './datos/trampas.js'
 import { debeOfrecerRefugio } from './datos/refugio.js'
@@ -19,7 +19,7 @@ import { fraseMasSignificativa } from './datos/reflexion.js'
 import { DESCRIPCION, climaEfectivo } from './datos/climas.js'
 import { diasRegistrados, fechaLocal, registrosDelDia, treintaDias } from './datos/historial.js'
 import { Ayuda, Cabecera, Pestanas } from './componentes/Ui.jsx'
-import { TemaNoche } from './componentes/Escena.jsx'
+import { TemaNoche, TonoPaisaje } from './componentes/Escena.jsx'
 import { Bienvenida, Menor } from './pantallas/Bienvenida.jsx'
 import Inicio from './pantallas/Inicio.jsx'
 import { Despedida, ElegirCielo, Emociones, Escuchando, Guardado, Pensando, PredecibleComo, Relato, Trampa } from './pantallas/Checkin.jsx'
@@ -501,6 +501,7 @@ export default function App() {
 
   return (
     <TemaNoche.Provider value={noche}>
+    <TonoPaisaje.Provider value={tonoDelPaisaje(perfil)}>
       {/* B12: con teclado se salta la cabecera y va directo al título de la pantalla */}
       {!crisis && <a href="#contenido" className="saltar" onClick={(e) => { e.preventDefault(); enfocar('main h1') }}>Saltar al contenido</a>}
       <main id="contenido" className={`app ${PESTANA_DE[pantalla] && completo ? 'app--nav' : ''}`} hidden={Boolean(crisis)} aria-hidden={crisis ? true : undefined}
@@ -625,6 +626,7 @@ export default function App() {
         </Ayuda>
       )}
       {crisis && <Crisis origen={crisis} onVolver={cerrarCrisis} />}
+    </TonoPaisaje.Provider>
     </TemaNoche.Provider>
   )
 }

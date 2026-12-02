@@ -6,6 +6,12 @@ import { Escena, Suelo } from '../componentes/Escena.jsx'
 import { CATEGORIAS, MIN_REGISTROS_RITMO, emocionesFavoritas, ritmoConocido, trampasFrecuentes } from '../datos/perfil.js'
 import { TECNICAS } from '../datos/refugio.js'
 import { TRAMPAS } from '../datos/trampas.js'
+import { MIN_REPETICIONES, TONOS } from '../datos/paisaje.js'
+
+// RF-22: qué aprendió el paisaje de tus días, en palabras
+const paisajeAprendido = ({ aprendido }) => aprendido.paisaje
+  ? `Tu paisaje se ve ${TONOS[aprendido.paisaje].nombre}, por los cielos que más registras.`
+  : `Si un mismo cielo se repite ${MIN_REPETICIONES} veces en tus últimos días, la paleta se adapta a ti.`
 
 // B10 · Perfil: un menú. Cada cosa en su lugar, sin una pantalla larga de interruptores
 export function Perfil({ cabecera, capas, onSabe, onPrivacidad, onAccesibilidad, onDatos, onAyuda }) {
@@ -81,7 +87,8 @@ export function SabeDeMi({ cabecera, perfil, onCambio, onOlvidar }) {
       <section className="plana__cuerpo">
         <p className="meta">Todo vive en este teléfono. Si apagas algo, también se borra lo que ya se aprendió de eso.</p>
         <ul className="lista">
-          <li><FilaAjuste titulo="Preferencias del paisaje" descripcion="Paleta cálida · intensidad media." activo={p.paisaje} onCambio={(v) => onCambio({ paisaje: v })} /></li>
+          <li><FilaAjuste titulo="Preferencias del paisaje" descripcion={p.paisaje ? paisajeAprendido(perfil) : 'Apagado: el paisaje usa sus colores de siempre.'}
+            activo={p.paisaje} onCambio={(v) => onCambio({ paisaje: v })} /></li>
           {Object.entries(CATEGORIAS).map(([id, titulo]) => (
             <li key={id} className="sabe">
               <FilaAjuste titulo={titulo} activo={p[id]} onCambio={(v) => onCambio({ [id]: v })}

@@ -4,6 +4,7 @@
 import { mejorTecnica, TECNICAS } from './refugio.js'
 import { TRAMPAS } from './trampas.js'
 import { fraseMasSignificativa } from './reflexion.js'
+import { TONOS, tonoAprendido } from './paisaje.js'
 
 const CLAVE = 'clima-interior:perfil'
 
@@ -58,7 +59,7 @@ const INICIAL = {
   avisos: { ia: false, accesibilidad: false, instalar: false },
   // Lo que la app aprende del uso y lo que decidió por su cuenta a partir de eso
   aprendizaje: { emociones: {}, propuestasIA: 0, aceptadasIA: 0, fallosMic: 0, pedidosCorto: 0, trampas: {} },
-  aprendido: { frasesCortas: false, entrada: 'voz', tecnicaFavorita: null, trampasSilenciadas: [], paisajeLiviano: false },
+  aprendido: { frasesCortas: false, entrada: 'voz', tecnicaFavorita: null, trampasSilenciadas: [], paisajeLiviano: false, paisaje: null },
   cambios: [],
 }
 
@@ -135,7 +136,19 @@ export function guardarRegistro(perfil, registro, { segundos } = {}) {
     aprendizaje.propuestasIA += 1
     if (declaradas.some((e) => registro.emocion_inferida.includes(e))) aprendizaje.aceptadasIA += 1
   }
-  return persistir({ ...perfil, registros, ritmo, aprendizaje })
+  // RF-22: la paleta del paisaje sigue a los cielos que más registras, y se anota de dónde salió el cambio
+  let { aprendido, cambios } = perfil
+  if (activas.paisaje) {
+    const t = tonoAprendido(registros)
+    const tono = t?.tono ?? null
+    if (tono !== (aprendido.paisaje ?? null)) {
+      aprendido = { ...aprendido, paisaje: tono }
+      cambios = tono
+        ? anotar(perfil, `Tu paisaje se volvió ${TONOS[tono].nombre}`, t.fuente)
+        : anotar(perfil, 'Tu paisaje volvió a sus colores de siempre', 'Ningún cielo se repite en tus últimos días')
+    }
+  }
+  return persistir({ ...perfil, registros, ritmo, aprendizaje, aprendido, cambios })
 }
 
 export function guardarPreferencias(perfil, preferencias) {
@@ -215,7 +228,9 @@ export function restablecer(perfil, categoria) {
 
 // Apagar una categoría también borra lo que ya se había aprendido de ella (HU-09 Esc. 1)
 export function cambiarCategoria(perfil, categoria, activa) {
-  const p = activa || !CATEGORIAS[categoria] ? perfil : restablecer(perfil, categoria)
+  let p = activa || !CATEGORIAS[categoria] ? perfil : restablecer(perfil, categoria)
+  // «Preferencias del paisaje» apagada: el paisaje vuelve a sus colores y se olvida el tono aprendido
+  if (categoria === 'paisaje' && !activa) p = { ...p, aprendido: { ...p.aprendido, paisaje: null } }
   const nombre = CATEGORIAS[categoria] ?? 'Preferencias del paisaje'
   const cambios = anotar(p, `${activa ? 'Activaste' : 'Apagaste'}: ${nombre}`, 'Lo cambiaste tú')
   return persistir({ ...p, personalizacion: { ...p.personalizacion, [categoria]: activa }, cambios })
@@ -230,6 +245,9 @@ export function emocionesFavoritas(perfil, n = 3) {
     .slice(0, n)
     .map(([nombre]) => nombre)
 }
+
+// El tono del paisaje que se dibuja: solo si «Preferencias del paisaje» está activa (RF-22)
+export const tonoDelPaisaje = (perfil) => (perfil.personalizacion.paisaje ? perfil.aprendido.paisaje ?? null : null)
 
 const frasesCortas = (perfil) => perfil.personalizacion.tono && perfil.aprendido.frasesCortas
 
