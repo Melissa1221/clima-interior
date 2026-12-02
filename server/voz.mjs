@@ -5,7 +5,7 @@ import { dentroDelLimite } from './reflexion.mjs'
 export const MAX_CARACTERES_VOZ = 400
 const ESPERA_MS = 8000
 // Voz por defecto: multilingüe y cálida; se cambia con ELEVENLABS_VOZ sin tocar código
-export const VOZ_POR_DEFECTO = 'EXAVITQu4vr4xnSDxMaL'
+export const VOZ_POR_DEFECTO = 'cgSgspJ2msm6clMCkdW9' // Jessica: cálida y cercana
 
 async function elevenlabs(texto, env) {
   const voz = env.ELEVENLABS_VOZ || VOZ_POR_DEFECTO
