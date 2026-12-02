@@ -2,7 +2,12 @@ import { defineConfig, devices } from '@playwright/test'
 
 // Pruebas e2e: recorren la app como un usuario. Usan el LLM simulado para que el resultado no dependa
 // de la red; las salas usan el relé real. Ver e2e/.
-const SALAS = 'ws://localhost:8790'
+// Puertos configurables para correr varias copias en paralelo (E2E_PUERTO_SALAS, E2E_PUERTO_APP, E2E_PUERTO_PWA)
+const P_SALAS = process.env.E2E_PUERTO_SALAS || '8790'
+const P_APP = process.env.E2E_PUERTO_APP || '5199'
+const P_PWA = process.env.E2E_PUERTO_PWA || '5198'
+process.env.E2E_PUERTO_SALAS = P_SALAS
+const SALAS = `ws://localhost:${P_SALAS}`
 const ENV = `VITE_LLM_PROVIDER=mock VITE_SALAS_URL=${SALAS}`
 
 export default defineConfig({
@@ -10,14 +15,14 @@ export default defineConfig({
   timeout: 30_000,
   fullyParallel: true,
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:5199', ...devices['Pixel 7'], browserName: 'chromium' },
+  use: { baseURL: `http://localhost:${P_APP}`, ...devices['Pixel 7'], browserName: 'chromium' },
   projects: [
     { name: 'app', testIgnore: /pwa\.spec/ },
-    { name: 'pwa', testMatch: /pwa\.spec/, use: { baseURL: 'http://localhost:5198' } },
+    { name: 'pwa', testMatch: /pwa\.spec/, use: { baseURL: `http://localhost:${P_PWA}` } },
   ],
   webServer: [
-    { command: 'PUERTO=8790 node server/salas.mjs', port: 8790, reuseExistingServer: false },
-    { command: `${ENV} npx vite --port 5199 --strictPort`, port: 5199, reuseExistingServer: false },
-    { command: `${ENV} npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --port 5198 --strictPort`, port: 5198, reuseExistingServer: false, timeout: 60_000 },
+    { command: `PUERTO=${P_SALAS} node server/salas.mjs`, port: Number(P_SALAS), reuseExistingServer: false },
+    { command: `${ENV} npx vite --port ${P_APP} --strictPort`, port: Number(P_APP), reuseExistingServer: false },
+    { command: `${ENV} npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --port ${P_PWA} --strictPort`, port: Number(P_PWA), reuseExistingServer: false, timeout: 60_000 },
   ],
 })
