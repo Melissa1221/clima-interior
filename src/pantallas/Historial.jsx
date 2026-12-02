@@ -108,7 +108,8 @@ function Calendario({ dias, onDia, onVacio }) {
   )
 }
 
-export function Historial({ cabecera, dias, demo, registros, refugios, trampas = [], onDia, onAlternarDemo }) {
+// children: lo que va debajo del calendario (en la demo, «Restablecer la demo»)
+export function Historial({ cabecera, dias, demo, registros, refugios, trampas = [], onDia, onAlternarDemo, children }) {
   const [vacio, setVacio] = useState(null)
   const hoy = new Date().toLocaleDateString('en-CA')
   // B14: rango corto («28 oct – 26 nov») para que la cabecera no se parta en dos líneas
@@ -129,6 +130,7 @@ export function Historial({ cabecera, dias, demo, registros, refugios, trampas =
           ? 'Hoy todavía no registras tu cielo. Puedes hacerlo en Inicio.'
           : `${fechaLarga(vacio)}: sin registro. Está bien, no es un fallo.`}</p>}
         <p className="cap"><Icono nombre="info" tam={16} />Los días sin registro no son un fallo: el cielo sigue despejado.</p>
+        {children}
         <LoQueTeAyudo refugios={refugios} />
         <TrampasFrecuentes trampas={trampas} />
       </section>
@@ -159,7 +161,7 @@ function Registro({ registro, clima, varios }) {
   )
 }
 
-export function DetalleDia({ cabecera, capas, registros, refugios = [], neutral }) {
+export function DetalleDia({ cabecera, capas, registros, refugios = [], neutral, children }) {
   const climaDe = (r) => (neutral && r.clima === 'tormenta' ? 'neutral' : r.clima)
   const clima = climaDe(registros.at(-1))
   const varios = registros.length > 1
@@ -178,6 +180,7 @@ export function DetalleDia({ cabecera, capas, registros, refugios = [], neutral 
             ))}
           </dl>
         )}
+        {children}
       </Suelo>
     </>
   )

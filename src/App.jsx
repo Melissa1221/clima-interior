@@ -24,6 +24,8 @@ import { Despedida, ElegirCielo, Emociones, Escuchando, Guardado, Pensando, Pred
 import { CuidadoDatos, HojaAa, HojaIA, HojaMicrofono } from './pantallas/Hojas.jsx'
 import Crisis from './pantallas/Crisis.jsx'
 import GuardadoMinimo from './pantallas/Minimo.jsx'
+import { EditarDiaDemo, RestablecerDemo } from './pantallas/Demo.jsx'
+import { cambiarClimaDemo, conCambios, leerCambiosDemo, restablecerDemo } from './datos/demo.js'
 
 // Rendimiento: las pantallas que no son del check-in se cargan al abrirlas (el primer pintado no las espera)
 const parte = (cargar, nombre) => lazy(() => cargar().then((m) => ({ default: m[nombre] })))
@@ -138,6 +140,7 @@ export default function App() {
   const [propuesta, setPropuesta] = useState(null)
   const [elegidas, setElegidas] = useState([])
   const [demo, setDemo] = useState(null)
+  const [cambiosDemo, setCambiosDemo] = useState(leerCambiosDemo) // RNF-30: cambios a la demo, aparte del diario
   const [detalle, setDetalle] = useState(null) // fecha del día abierto en el historial
   const [errorMic, setErrorMic] = useState(null)
   const [ayuda, setAyuda] = useState(null) // { titulo, parrafos } mientras el diálogo está abierto
@@ -402,7 +405,7 @@ export default function App() {
   async function eliminarTodo() {
     vibrar(perfil.preferencias)
     setPerfil(await borrarTodo())
-    setClima(null); setTexto(''); setPropuesta(null); setElegidas([]); setDemo(null); setGuardadoHoy(false)
+    setClima(null); setTexto(''); setPropuesta(null); setElegidas([]); setDemo(null); setCambiosDemo({}); setGuardadoHoy(false)
     ir('bienvenida')
     abrirAyuda('Tus datos se eliminaron', ['Borramos tus registros, tu perfil y la caché de este teléfono.', 'Puedes empezar de nuevo cuando quieras.'])
   }
@@ -486,7 +489,8 @@ export default function App() {
     )
   }
   const cab = cabecera()
-  const registrosDetalle = detalle ? registrosDelDia(demo ?? perfil.registros, detalle) : []
+  const demoVista = demo ? conCambios(demo, cambiosDemo) : null
+  const registrosDetalle = detalle ? registrosDelDia(demoVista ?? perfil.registros, detalle) : []
 
   return (
     <TemaNoche.Provider value={noche}>
@@ -556,17 +560,22 @@ export default function App() {
 
         {pantalla === 'semana' && (demo || perfil.registros.length > 0) && (
           <Historial cabecera={completo ? cab : cabecera({ izquierda: 'volver', onIzquierda: () => ir('bienvenida'), etiquetaIzquierda: 'Volver' })}
-            dias={demo ? treintaDias(demo) : treintaDias(perfil.registros, { terminaHoy: true })} demo={Boolean(demo)}
+            dias={demo ? treintaDias(demoVista) : treintaDias(perfil.registros, { terminaHoy: true })} demo={Boolean(demo)}
             registros={diasRegistrados(perfil.registros)} refugios={demo ? [] : perfil.refugios}
             trampas={demo ? [] : trampasFrecuentes(perfil.trampasConfirmadas)}
-            onDia={(f) => { setDetalle(f); ir('detalle') }} onAlternarDemo={() => abrirHistorial(!demo)} />
+            onDia={(f) => { setDetalle(f); ir('detalle') }} onAlternarDemo={() => abrirHistorial(!demo)}>
+            {demo && <RestablecerDemo cambios={Object.keys(cambiosDemo).length} onRestablecer={() => setCambiosDemo(restablecerDemo())} />}
+          </Historial>
         )}
         {pantalla === 'semana' && !demo && perfil.registros.length === 0 && (
           <HistorialVacio cabecera={cab} sinVoz={!sttDisponible()} onContar={reiniciar} onDemo={() => abrirHistorial(true)} />
         )}
         {pantalla === 'detalle' && registrosDetalle.length > 0 && (
           <DetalleDia cabecera={cabecera({ titulo: registroDetalleTitulo(registrosDetalle[0]) })} capas={capas} registros={registrosDetalle}
-            neutral={preferencias.modoNeutral} refugios={demo ? [] : perfil.refugios.filter((r) => r.fecha === detalle)} />
+            neutral={preferencias.modoNeutral} refugios={demo ? [] : perfil.refugios.filter((r) => r.fecha === detalle)}>
+            {demo && <EditarDiaDemo clima={registrosDetalle.at(-1).clima}
+              onCambiar={(c) => setCambiosDemo((cs) => cambiarClimaDemo(cs, registrosDetalle.at(-1), c, demo.find((r) => r.id === registrosDetalle.at(-1).id)?.clima))} />}
+          </DetalleDia>
         )}
 
         {pantalla === 'perfil' && (
