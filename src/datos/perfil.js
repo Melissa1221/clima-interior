@@ -49,6 +49,7 @@ const INICIAL = {
   // Trampas que la persona reconoció con «Sí, puede ser»: { fecha, tipo }. Nunca la frase. Solo en el teléfono.
   trampasConfirmadas: [],
   refugioSaltado: null, // fecha en que dijo «Ahora no» a la oferta: ese día no se vuelve a ofrecer (HU-30 Esc. 2)
+  cierre: null, // ritual de cierre del día (RF-30): { fecha, paso } con paso 'palabras' | 'exhalar' | 'fin' | 'hecho'
   preferencias: PREFERENCIAS,
   privacidad: PRIVACIDAD,
   personalizacion: PERSONALIZACION,
@@ -282,6 +283,9 @@ export const tecnicaFavorita = (perfil) => (perfil.personalizacion.refugio ? per
 
 // «Ahora no» a la oferta del Refugio: ese día no se vuelve a ofrecer
 export const saltarOfertaRefugio = (perfil, fecha) => persistir({ ...perfil, refugioSaltado: fecha })
+
+// Ritual de cierre (RF-30): se guarda solo en qué paso va, para retomarlo si se cerró la app a medias (HU-14 Esc. 2)
+export const guardarCierre = (perfil, cierre) => persistir({ ...perfil, cierre })
 
 // La persona responde a la tarjeta de trampa. Si dice «No es así» varias veces a un mismo tipo, la app deja de
 // preguntarlo (y lo anota). Un «Sí, puede ser» guarda la fecha y el tipo (nunca la frase) para «Tus trampas

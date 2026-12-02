@@ -158,6 +158,15 @@
 .escena--despedida { min-height: 560px; }
 .despedida { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 40px 12px 0; }
 
+/* Ritual de cierre (RF-30): el paisaje aparece suave en cada paso (sin animación con movimiento reducido) */
+.escena--cierre { min-height: 440px; }
+.escena--cierre > .mundo { animation: aparece 1.4s ease both; }
+.cierre__respiro { padding-top: 24px; }
+.cierre__garua { width: 220px; height: 220px; }
+.cierre__palabras { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.cierre__palabra { padding: 8px 16px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); font-size: var(--t-body); overflow-wrap: anywhere; }
+.cierre__frase { text-align: center; }
+
 /* ───────── Hojas justo a tiempo ───────── */
 .hoja__garua { margin: -10px 0 -10px auto; }
 .opciones-ia { display: grid; gap: 10px; margin-bottom: 12px; }
@@ -219,6 +228,14 @@
 .dia--tormenta { --c1: #575473; --c2: #6F6B8F; }
 .dia--tormenta .dia__cielo { color: #fff; }
 .dia--niebla { --c1: #E3DDD2; --c2: #F1EEE8; }
+.dia--neutral { --c1: #D9DDE3; --c2: #EEF0F3; }
+/* Tu cielo de la semana (RF-43): 7 cielos en fila, solo para mirar (el calendario de arriba es el que se toca) */
+.semana-cielo { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-inline: -8px; }
+/* Tus patrones (RF-17): cada patrón enlaza sus días; cada día es un objetivo de 44 px */
+.patron__dias { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.chip-dia { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  font: inherit; font-size: var(--t-meta); cursor: pointer; }
+.chip-dia:hover { border-color: var(--ink-2); }
 .dia__n { position: absolute; top: 3px; left: 5px; font-size: 11px; line-height: 1; }
 .dia__n--hoy { font-weight: 600; text-decoration: underline; text-decoration-color: var(--primary); text-underline-offset: 2px; }
 .dia__i { margin-top: 10px; display: flex; }

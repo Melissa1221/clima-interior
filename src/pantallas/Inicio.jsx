@@ -38,7 +38,7 @@ const GARUA_X = 6
 const GARUA_Y = 8
 
 export default function Inicio({ cabecera, noche, capas, clima, climaVista, registros, notaRitmo, porTexto, predecible, tamanoTexto = 'normal', sinVoz = false,
-  onElegir, onGuardar, onContar, onEscribir, onPredecible, onRespiro, onHerramientas }) {
+  onElegir, onGuardar, onContar, onEscribir, onPredecible, onRespiro, onHerramientas, cierre = null, onCierre }) {
   const ahora = new Date()
   const ultimo = registros.at(-1)
   const primeraVez = registros.length === 0
@@ -117,6 +117,10 @@ export default function Inicio({ cabecera, noche, capas, clima, climaVista, regi
           </div>
         )}
         {/* Las técnicas del Refugio y «Mirar un pensamiento», a la vista y sin competir con «Guardar así» */}
+        {/* RF-30: de noche, con el día ya guardado, se ofrece cerrarlo con calma; si quedó a medias, se retoma */}
+        {cierre && onCierre && (
+          <Enlace icono="moon" className="centrado" onClick={onCierre}>{cierre === 'retomar' ? 'Terminar de cerrar tu día' : 'Cerrar mi día con calma'}</Enlace>
+        )}
         {onHerramientas && <Enlace icono="herramientas" className="centrado inicio__herramientas" onClick={onHerramientas}>Herramientas para cuando lo necesites</Enlace>}
       </Suelo>
     </>

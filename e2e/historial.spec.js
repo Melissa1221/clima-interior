@@ -78,3 +78,66 @@ test('la cabecera del historial no se parte en dos líneas a 375 px (B14)', asyn
   await page.getByRole('button', { name: 'Ver ejemplo' }).click()
   await expect(page.getByRole('button', { name: 'Mis registros' })).toBeVisible()
 })
+
+// RF-17 / RF-43: patrones descriptivos y «Tu cielo de la semana», solo con 3 días o más
+const haceDias = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('en-CA') }
+async function sembrar(page, registros) {
+  await page.addInitScript((regs) => localStorage.setItem('clima-interior:perfil', JSON.stringify({
+    primerUso: { completo: true, edad: 'adulto' }, preferencias: { tema: 'claro' }, registros: regs,
+  })), registros)
+}
+const reg = (n, clima, emocion = ['calma']) => ({ fecha: haceDias(n), hora: '21:00', clima, emocion_declarada: emocion, transcripcion: null })
+
+test('con 2 días no se inventan patrones: dice cuántos faltan, sin presión (HU-07 Esc. 2)', async ({ page }) => {
+  await sembrar(page, [reg(0, 'niebla'), reg(1, 'niebla')])
+  await page.goto('/')
+  await page.getByRole('button', { name: /Historial/ }).click()
+  const patrones = page.getByRole('region', { name: 'Tus patrones' })
+  await expect(patrones).toContainText('falta 1 día')
+  await expect(patrones).toContainText('Sin apuro')
+  await expect(patrones.locator('.patron')).toHaveCount(0)
+  const semana = page.getByRole('region', { name: 'Tu cielo de la semana' })
+  await expect(semana.locator('.semana-cielo li')).toHaveCount(7)
+  await expect(semana).toContainText('Van 2')
+  await expect(page.locator('main')).not.toContainText(/racha/i)
+})
+
+test('con 3 días aparecen los patrones y la semana; cada patrón enlaza sus días (HU-07 Esc. 1, HU-31)', async ({ page }) => {
+  await sembrar(page, [reg(0, 'niebla'), reg(1, 'niebla'), reg(3, 'lluvia')])
+  await page.goto('/')
+  await page.getByRole('button', { name: /Historial/ }).click()
+  const semana = page.getByRole('region', { name: 'Tu cielo de la semana' })
+  await expect(semana).toContainText('Esta semana lo que más se repitió fue la niebla: 2 de 3 días con registro.')
+  // el día sin registro se ve despejado, sin reproches
+  await expect(semana.getByText(/sin registro, cielo despejado/).first()).toBeAttached()
+  const patrones = page.getByRole('region', { name: 'Tus patrones' })
+  await expect(patrones).toContainText('La palabra que más elegiste es «calma»: en 3 días.')
+  await expect(patrones).toContainText('no un diagnóstico')
+  const dias = patrones.locator('.patron').first().getByRole('button')
+  await expect(dias).toHaveCount(3)
+  await dias.last().click()
+  await expect(page.locator('.detalle__registro')).toHaveCount(1)
+})
+
+test('el ejemplo muestra «los lunes aparece más lluvia», sin juicios (HU-31 Esc. 1)', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /Historial/ }).click()
+  await page.getByRole('button', { name: 'Mirar 30 días de ejemplo' }).click()
+  const patrones = page.getByRole('region', { name: 'Tus patrones' })
+  await expect(patrones).toContainText('Los lunes aparece más lluvia')
+  await expect(patrones).not.toContainText(/mejor|peor|racha|deberías/i)
+  await expect(page.getByRole('region', { name: 'Tu cielo de la semana' })).toContainText('Esta semana')
+})
+
+test('patrones y semana caben a 320 px y sus días miden 44 px o más', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/')
+  await page.getByRole('button', { name: /Historial/ }).click()
+  await page.getByRole('button', { name: 'Mirar 30 días de ejemplo' }).click()
+  await page.getByRole('region', { name: 'Tus patrones' }).scrollIntoViewIfNeeded()
+  const desborde = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(desborde).toBeLessThanOrEqual(0)
+  const tamanos = await page.$$eval('.chip-dia', (els) => els.map((e) => Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)))
+  expect(tamanos.length).toBeGreaterThan(0)
+  expect(Math.min(...tamanos)).toBeGreaterThanOrEqual(44)
+})

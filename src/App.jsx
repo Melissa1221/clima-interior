@@ -5,7 +5,7 @@ import { combinarConfianza, necesitaRevision } from './voz/confianza.js'
 import {
   leerPerfil, guardarRegistro, guardarAjustes, guardarPreferencias, alternarCapa, borrarTodo, registrarFalloMic, pedirMasCorto,
   personalizarPropuesta, contextoParaLLM, notaDeRitmo, empiezaEscribiendo, cambiarCategoria, restablecer,
-  guardarRefugio, tecnicaFavorita, saltarOfertaRefugio, registrarTrampa, trampasSilenciadas, trampasFrecuentes,
+  guardarRefugio, tecnicaFavorita, saltarOfertaRefugio, registrarTrampa, trampasSilenciadas, trampasFrecuentes, guardarCierre,
 } from './datos/perfil.js'
 import { trampaParaMostrar } from './datos/trampas.js'
 import { debeOfrecerRefugio } from './datos/refugio.js'
@@ -15,6 +15,7 @@ import { hayRiesgo } from './datos/riesgo.js'
 import { fraseMasSignificativa } from './datos/reflexion.js'
 import { DESCRIPCION, climaEfectivo } from './datos/climas.js'
 import { diasRegistrados, fechaLocal, registrosDelDia, treintaDias } from './datos/historial.js'
+import { ofrecerCierre, pasoInicialCierre, tresPalabras } from './datos/cierre.js'
 import { Ayuda, Cabecera, Pestanas } from './componentes/Ui.jsx'
 import { TemaNoche } from './componentes/Escena.jsx'
 import { Bienvenida, Menor } from './pantallas/Bienvenida.jsx'
@@ -38,6 +39,7 @@ const ExportarResumen = parte(cargarDatos, 'ExportarResumen')
 const EliminarDatos = parte(cargarDatos, 'EliminarDatos')
 const Accesibilidad = parte(() => import('./pantallas/Accesibilidad.jsx'), 'Accesibilidad')
 const Sala = lazy(() => import('./pantallas/Sala.jsx'))
+const Cierre = lazy(() => import('./pantallas/Cierre.jsx'))
 import Refugio from './pantallas/Refugio.jsx'
 
 const SEG_SUGERIR_CIERRE = 60
@@ -58,7 +60,7 @@ const TITULO = { 'perfil-sabe': 'Lo que sabe de ti', privacidad: 'Privacidad', a
 // Título del documento por pantalla (M15): el lector y la pestaña dicen dónde estás
 const TITULO_DOC = {
   bienvenida: 'Bienvenida', menor: 'Menores de 18', inicio: 'Inicio', contar: 'Cuéntame tu día', cielo: 'Tu cielo de hoy', pensando: 'Mirando tu cielo',
-  emociones: 'Lo que sientes', trampa: 'Mirar un pensamiento', guardado: 'Día guardado', despedida: 'Listo por hoy',
+  emociones: 'Lo que sientes', trampa: 'Mirar un pensamiento', guardado: 'Día guardado', despedida: 'Listo por hoy', cierre: 'Cerrar el día',
   'predecible-como': '¿Cómo quieres contarlo?', refugio: 'Un respiro', semana: 'Historial', detalle: 'Detalle del día', sala: 'Sala',
   perfil: 'Perfil', 'perfil-sabe': 'Lo que sabe de ti', privacidad: 'Privacidad', accesibilidad: 'Accesibilidad', exportar: 'Mis datos',
   eliminar: 'Eliminar mis datos',
@@ -79,7 +81,10 @@ const AYUDA = {
   cielo: ['Toca el cielo que más se parece a tu día. Con un toque se guarda y seguimos con lo que sientes.'],
   emociones: ['La IA propone palabras para lo que podrías sentir. Tú eliges las tuyas o tocas «No sé, guardar igual».',
     'Las que dicen «tuya» son palabras que sueles elegir.'],
-  guardado: ['«Escuchar» lee la reflexión en voz alta. «Más corto» la acorta; si lo pides seguido, la app lo recuerda.'],
+  guardado: ['«Escuchar» lee la reflexión en voz alta. «Más corto» la acorta; si lo pides seguido, la app lo recuerda.',
+    '«Terminar por hoy» abre un cierre corto y opcional: tus tres palabras, una exhalación y una frase para despedir el día.'],
+  cierre: ['Un cierre corto y opcional: tus tres palabras del día, medio minuto de respiración y una frase para despedir el día.',
+    '«Saltar» lo termina cuando quieras. La X lo deja guardado y lo retomas desde Inicio.'],
   semana: ['Cada cuadrito es un día. Toca uno con registro para ver su detalle.', 'Los días sin registro no son un fallo.'],
   sala: ['En una sala ves el clima de tu grupo, nunca lo que cada persona contó ni sus emociones.',
     'Cada persona aparece con un seudónimo que cambia cada vez. Puedes retirar tu clima o salir cuando quieras.',
@@ -148,6 +153,7 @@ export default function App() {
   const [trampa, setTrampa] = useState(null) // como máximo una tarjeta de trampa por check-in
   const [trampaSi, setTrampaSi] = useState(false)
   const [ofertaVista, setOfertaVista] = useState(false)
+  const [pasoCierre, setPasoCierre] = useState('palabras') // ritual de cierre (RF-30)
   const rec = useRef(null)
   const orden = useRef(null) // última versión de «ejecutar orden de voz», para el dictado en curso
   const ultimaOrden = useRef(null)
@@ -204,14 +210,14 @@ export default function App() {
 
   // Foco al cambiar de pantalla (A5): al h1 de la pantalla nueva, para que el lector la anuncie; al cerrar
   // Crisis, de vuelta a «Ayuda ya». Las pantallas que cargan aparte se esperan unos cuadros.
-  const anterior = useRef({ pantalla, pasoRefugio, crisis })
+  const anterior = useRef({ pantalla, pasoRefugio, pasoCierre, crisis })
   useEffect(() => {
     const a = anterior.current
-    anterior.current = { pantalla, pasoRefugio, crisis }
+    anterior.current = { pantalla, pasoRefugio, pasoCierre, crisis }
     if (crisis) return // Crisis enfoca su propio título
     if (a.crisis) return enfocar('.ayuda-ya')
-    if (a.pantalla !== pantalla || a.pasoRefugio !== pasoRefugio) enfocar('main h1')
-  }, [pantalla, pasoRefugio, crisis])
+    if (a.pantalla !== pantalla || a.pasoRefugio !== pasoRefugio || a.pasoCierre !== pasoCierre) enfocar('main h1')
+  }, [pantalla, pasoRefugio, pasoCierre, crisis])
 
   useEffect(() => {
     const t = crisis ? 'Apoyo ahora' : TITULO_DOC[pantalla]
@@ -419,6 +425,26 @@ export default function App() {
     ir('refugio')
   }
 
+  // Ritual de cierre (RF-30, HU-14): tras guardar el día («Terminar por hoy») o desde el inicio por la noche.
+  // Cada paso se guarda; si la app se cierra a medias, se retoma en ese paso (Esc. 2).
+  function abrirCierre() {
+    detenerMic()
+    const paso = pasoInicialCierre(perfil.cierre, hoy)
+    setPasoCierre(paso)
+    setPerfil((p) => guardarCierre(p, { fecha: hoy, paso }))
+    ir('cierre')
+  }
+  function pasoDelCierre(paso) {
+    setPasoCierre(paso)
+    setPerfil((p) => guardarCierre(p, { fecha: hoy, paso }))
+    window.scrollTo?.(0, 0)
+  }
+  // «Saltar» y «Hasta mañana» lo dan por hecho: hoy no se vuelve a ofrecer
+  function terminarCierre() {
+    setPerfil((p) => guardarCierre(p, { fecha: hoy, paso: 'hecho' }))
+    reiniciar()
+  }
+
   // Crisis (C1): a un toque desde cualquier pantalla; el resto de la app queda montada debajo
   function abrirCrisis(origen) {
     detenerMic()
@@ -471,6 +497,8 @@ export default function App() {
     if (izquierda === 'cerrar') { etiqueta = 'Salir por hoy'; alTocar = salirPorHoy }
     if (izquierda === 'volver') alTocar = () => ir(PADRE[pantalla] ?? (completo ? 'inicio' : 'bienvenida'))
     if (pantalla === 'guardado' || pantalla === 'despedida') { izquierda = 'cerrar'; etiqueta = 'Volver al inicio'; alTocar = reiniciar }
+    // La X del cierre no lo da por hecho: queda guardado para terminarlo desde Inicio
+    if (pantalla === 'cierre') { izquierda = 'cerrar'; etiqueta = 'Salir por ahora'; alTocar = reiniciar }
     return (
       <Cabecera izquierda={opciones.izquierda ?? izquierda} etiquetaIzquierda={opciones.etiquetaIzquierda ?? etiqueta}
         onIzquierda={opciones.onIzquierda ?? alTocar} titulo={opciones.titulo ?? TITULO[pantalla]} esTitulo={opciones.esTitulo ?? Boolean(TITULO[pantalla])}
@@ -499,7 +527,8 @@ export default function App() {
           <Inicio cabecera={cab} noche={noche} capas={capas} clima={clima} climaVista={climaVista} registros={perfil.registros}
             notaRitmo={notaDeRitmo(perfil)} porTexto={porTexto} predecible={predecible} tamanoTexto={preferencias.tamanoTexto} sinVoz={!sttDisponible()}
             onElegir={elegirClima} onGuardar={() => guardar()} onContar={contar} onEscribir={escribir}
-            onPredecible={() => ir('predecible-como')} onRespiro={() => abrirRefugio()} onHerramientas={() => abrirRefugio({ paso: 'elegir' })} />
+            onPredecible={() => ir('predecible-como')} onRespiro={() => abrirRefugio()} onHerramientas={() => abrirRefugio({ paso: 'elegir' })}
+            cierre={ofrecerCierre({ cierre: perfil.cierre, hoy, hora: new Date().getHours(), guardadoHoy: Boolean(climaHoy) })} onCierre={abrirCierre} />
         )}
 
         {pantalla === 'contar' && grabando && (
@@ -532,8 +561,13 @@ export default function App() {
             reflexion={propuesta ? (predecible ? propuesta.reflexion.split(' ').slice(0, 80).join(' ') : propuesta.reflexion) : null}
             oferta={ofrecerRefugio} tarjeta={tarjeta} preferencias={preferencias}
             onEscuchar={() => decir(propuesta?.reflexion ?? '')} onMasCorto={masCorto} onRespiro={() => abrirRefugio()}
-            onAhoraNo={() => { setOfertaVista(true); setPerfil((p) => saltarOfertaRefugio(p, hoy)) }} onListo={reiniciar}
+            onAhoraNo={() => { setOfertaVista(true); setPerfil((p) => saltarOfertaRefugio(p, hoy)) }} onListo={reiniciar} onCierre={abrirCierre}
             onTarjeta={{ cambiar: cambiarPreferencias, mas: () => { setTarjeta(null); ir('accesibilidad') }, cerrar: () => setTarjeta(null), instalar }} />
+        )}
+        {pantalla === 'cierre' && (
+          <Cierre cabecera={cab} capas={capas} clima={climaEfectivo(climaHoy ?? 'nublado', preferencias)} fecha={hoy} preferencias={preferencias}
+            palabras={tresPalabras(registrosDelDia(perfil.registros, hoy))} paso={pasoCierre}
+            onPaso={pasoDelCierre} onSaltar={terminarCierre} onTerminar={terminarCierre} />
         )}
         {pantalla === 'despedida' && <Despedida cabecera={cab} capas={capas} guardadoHoy={Boolean(climaHoy)} onVolver={reiniciar} />}
 
@@ -549,7 +583,7 @@ export default function App() {
           <Historial cabecera={completo ? cab : cabecera({ izquierda: 'volver', onIzquierda: () => ir('bienvenida'), etiquetaIzquierda: 'Volver' })}
             dias={demo ? treintaDias(demo) : treintaDias(perfil.registros, { terminaHoy: true })} demo={Boolean(demo)}
             registros={diasRegistrados(perfil.registros)} refugios={demo ? [] : perfil.refugios}
-            trampas={demo ? [] : trampasFrecuentes(perfil.trampasConfirmadas)}
+            trampas={demo ? [] : trampasFrecuentes(perfil.trampasConfirmadas)} neutral={preferencias.modoNeutral}
             onDia={(f) => { setDetalle(f); ir('detalle') }} onAlternarDemo={() => abrirHistorial(!demo)} />
         )}
         {pantalla === 'semana' && !demo && perfil.registros.length === 0 && (

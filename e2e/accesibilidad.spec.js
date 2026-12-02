@@ -160,6 +160,23 @@ const PANTALLAS = {
     await p.getByRole('button', { name: 'Permitir compartir mi clima' }).click()
     await p.getByRole('radio', { name: /Nublado/ }).click()
   },
+  'historial de ejemplo con patrones y cielo de la semana': async (p) => {
+    await p.getByRole('button', { name: /Historial/ }).click()
+    await p.getByRole('button', { name: 'Mirar 30 días de ejemplo' }).click()
+    await p.getByRole('region', { name: 'Tus patrones' }).scrollIntoViewIfNeeded()
+  },
+  'ritual de cierre: tres palabras': async (p) => {
+    await p.getByRole('radio', { name: /Nublado/ }).click()
+    await p.getByRole('button', { name: 'Guardar así' }).click()
+    await p.getByRole('button', { name: 'Terminar por hoy' }).click()
+    await p.getByRole('heading', { name: 'Cerremos tu día con calma' }).waitFor()
+  },
+  'ritual de cierre: exhalar': async (p) => {
+    await p.getByRole('radio', { name: /Nublado/ }).click()
+    await p.getByRole('button', { name: 'Guardar así' }).click()
+    await p.getByRole('button', { name: 'Terminar por hoy' }).click()
+    await p.getByRole('button', { name: 'Exhalar juntos' }).click()
+  },
 }
 
 for (const [nombre, ir] of Object.entries(PANTALLAS)) {
