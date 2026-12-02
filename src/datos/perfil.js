@@ -58,7 +58,7 @@ const INICIAL = {
   avisos: { ia: false, accesibilidad: false, instalar: false },
   // Lo que la app aprende del uso y lo que decidió por su cuenta a partir de eso
   aprendizaje: { emociones: {}, propuestasIA: 0, aceptadasIA: 0, fallosMic: 0, pedidosCorto: 0, trampas: {} },
-  aprendido: { frasesCortas: false, entrada: 'voz', tecnicaFavorita: null, trampasSilenciadas: [] },
+  aprendido: { frasesCortas: false, entrada: 'voz', tecnicaFavorita: null, trampasSilenciadas: [], paisajeLiviano: false },
   cambios: [],
 }
 
@@ -172,6 +172,13 @@ export function pedirMasCorto(perfil) {
     cambios = anotar(perfil, 'Reflexiones de una sola frase', `Pediste "más corto" ${pedidosCorto} veces`)
   }
   return persistir({ ...perfil, aprendido, cambios, aprendizaje: { ...perfil.aprendizaje, pedidosCorto } })
+}
+
+// RNF-17: el paisaje bajó de 30 FPS durante 3 s. Desde ahora se dibuja liviano en este teléfono, y se anota por qué.
+export function registrarPaisajeLiviano(perfil, fps) {
+  if (perfil.aprendido.paisajeLiviano) return perfil
+  const cambios = anotar(perfil, 'Paisaje liviano: menos capas y sin animaciones', `El paisaje iba a ${fps} cuadros por segundo en este teléfono`)
+  return persistir({ ...perfil, aprendido: { ...perfil.aprendido, paisajeLiviano: true }, cambios })
 }
 
 // Borra lo aprendido de una categoría, sin tocar los registros del diario

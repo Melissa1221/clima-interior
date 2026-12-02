@@ -4,10 +4,11 @@ import { crearGrabacion, decir, sttDisponible, transcripcionLocalDisponible } fr
 import { combinarConfianza, necesitaRevision } from './voz/confianza.js'
 import { useLectura } from './voz/Subtitulo.jsx'
 import { usePaisajeQueEscucha } from './mundo/escucha.js'
+import { useModoLiviano } from './mundo/liviano.js'
 import {
   leerPerfil, guardarRegistro, guardarAjustes, guardarPreferencias, alternarCapa, borrarTodo, registrarFalloMic, pedirMasCorto,
   personalizarPropuesta, contextoParaLLM, notaDeRitmo, empiezaEscribiendo, cambiarCategoria, restablecer,
-  guardarRefugio, tecnicaFavorita, saltarOfertaRefugio, registrarTrampa, trampasSilenciadas, trampasFrecuentes,
+  registrarPaisajeLiviano, guardarRefugio, tecnicaFavorita, saltarOfertaRefugio, registrarTrampa, trampasSilenciadas, trampasFrecuentes,
 } from './datos/perfil.js'
 import { trampaParaMostrar } from './datos/trampas.js'
 import { debeOfrecerRefugio } from './datos/refugio.js'
@@ -173,6 +174,13 @@ export default function App() {
     html.dataset.tema = tema
     html.dataset.movimiento = preferencias.movimientoReducido ? 'reducido' : 'normal'
   }, [preferencias.tamanoTexto, preferencias.movimientoReducido, tema])
+
+  // RNF-17: si el paisaje no llega a 30 FPS durante 3 s, pasa solo al modo liviano (y queda anotado en el perfil)
+  const liviano = perfil.aprendido.paisajeLiviano
+  useModoLiviano(!liviano && !preferencias.movimientoReducido && !sistemaPideMenosMovimiento(), (fps) => setPerfil((p) => registrarPaisajeLiviano(p, fps)))
+  useEffect(() => {
+    document.documentElement.dataset.paisaje = liviano ? 'liviano' : 'completo'
+  }, [liviano])
 
   // RF-31: mientras grabas, el paisaje reacciona al volumen de tu voz (nunca con movimiento reducido)
   usePaisajeQueEscucha(grabando && pantalla === 'contar' && !preferencias.movimientoReducido && !sistemaPideMenosMovimiento())
