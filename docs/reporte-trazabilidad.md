@@ -8,18 +8,18 @@ Cada historia de usuario (HU) se enlaza con los requerimientos que cubre (RF/RNF
 
 | Estado | Requerimientos | Funcionales (RF) | No funcionales (RNF) |
 |---|---|---|---|
-| Implementado | 59 de 77 (77 %) | 37 | 22 |
-| Parcial | 14 de 77 (18 %) | 6 | 8 |
-| Pendiente | 4 de 77 (5 %) | 2 | 2 |
+| Implementado | 66 de 77 (86 %) | 42 | 24 |
+| Parcial | 11 de 77 (14 %) | 3 | 8 |
+| Pendiente | 0 de 77 (0 %) | 0 | 0 |
 
-**Historias completas:** 18 de 33 (HU-03, HU-04, HU-05, HU-06, HU-07, HU-09, HU-10, HU-12, HU-13, HU-14, HU-21, HU-24, HU-27, HU-28, HU-29, HU-30, HU-31, HU-33).
+**Historias completas:** 23 de 33 (HU-01, HU-03, HU-04, HU-05, HU-06, HU-07, HU-08, HU-09, HU-10, HU-11, HU-12, HU-13, HU-14, HU-21, HU-24, HU-25, HU-27, HU-28, HU-29, HU-30, HU-31, HU-32, HU-33).
 **Implementado** = hay código y una prueba automática o una verificación en el navegador. **Parcial** = una parte funciona y la nota dice qué falta. **Pendiente** = definido en la matriz, todavía sin código.
 
 ## HU-01: Ver mi día como un paisaje
 
 > Como persona a la que le cuesta nombrar lo que siente (ST-01), quiero ver mi día representado como un clima, para reconocer mi estado sin llenar una encuesta.
 
-Estado: 1 implementados, 0 parciales, 2 pendientes.
+Estado: 3 implementados, 0 parciales, 0 pendientes.
 
 - **Escenario 1: paisaje generado.** Dado que confirmé mi check-in, cuando se guarda el registro, entonces aparece un paisaje con cielo, luz, lluvia, viento y niebla derivados de mi registro y no se muestra ningún formulario ni gráfico.
 - **Escenario 2: el paisaje me escucha.** Dado que estoy grabando mi check-in, cuando hablo, entonces la niebla se disipa según el volumen de mi voz y vuelve lentamente cuando hago silencio.
@@ -27,9 +27,9 @@ Estado: 1 implementados, 0 parciales, 2 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-01** Paisaje de 5 capas sin formularios | Implementado | [Mundo.jsx:11](https://github.com/Melissa1221/clima-interior/blob/main/src/mundo/Mundo.jsx#L11)<br>[climas.js:20](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/climas.js#L20)<br>[climas.js:36](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/climas.js#L36) | — | Cielo, luz, nubes, viento, lluvia y niebla como capas SVG; la pantalla de inicio no usa formularios para el clima. |
-| **RF-31** Paisaje que reacciona a la voz | Pendiente | — | — | El paisaje se mueve solo; no reacciona al volumen de la voz. |
-| **RNF-17** ≥30 FPS con modo liviano automático | Pendiente | — | — | No hay modo liviano automático. |
+| **RF-01** Paisaje de 5 capas sin formularios | Implementado | [Mundo.jsx:12](https://github.com/Melissa1221/clima-interior/blob/main/src/mundo/Mundo.jsx#L12)<br>[climas.js:20](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/climas.js#L20)<br>[climas.js:36](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/climas.js#L36) | — | Cielo, luz, nubes, viento, lluvia y niebla como capas SVG; la pantalla de inicio no usa formularios para el clima. |
+| **RF-31** Paisaje que reacciona a la voz | Implementado | [volumen.js:8](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/volumen.js#L8)<br>[volumen.js:30](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/volumen.js#L30)<br>[escucha.js:7](https://github.com/Melissa1221/clima-interior/blob/main/src/mundo/escucha.js#L7)<br>[mundo.css:45](https://github.com/Melissa1221/clima-interior/blob/main/src/estilos/mundo.css#L45) | [pruebas/volumen.test.js (7 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/volumen.test.js)<br>[e2e/paisaje.spec.js (7 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/paisaje.spec.js) | Mientras se graba, el volumen del micrófono (medido en el teléfono, no se guarda ni se envía) disipa la niebla, aviva la luz y agranda los anillos; al callar vuelve lentamente. Con movimiento reducido no se activa. |
+| **RNF-17** ≥30 FPS con modo liviano automático | Implementado | [rendimiento.js:9](https://github.com/Melissa1221/clima-interior/blob/main/src/mundo/rendimiento.js#L9)<br>[liviano.js:6](https://github.com/Melissa1221/clima-interior/blob/main/src/mundo/liviano.js#L6)<br>[perfil.js:192](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L192)<br>[mundo.css:53](https://github.com/Melissa1221/clima-interior/blob/main/src/estilos/mundo.css#L53) | [pruebas/rendimiento.test.js (7 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/rendimiento.test.js)<br>[e2e/paisaje.spec.js (7 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/paisaje.spec.js) | Mide los FPS reales; si quedan bajo 30 durante 3 s pasa solo a modo liviano (sin animaciones ni desenfoques, menos gotas). Se recuerda y queda anotado en «Lo que sabe de ti». |
 
 ![v3/03-inicio.png](capturas/v3/03-inicio.png)
 
@@ -47,8 +47,8 @@ Estado: 4 implementados, 2 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-05** Check-in de 60 s con pausa y cierre sugerido | Implementado | [App.jsx:45](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L45)<br>[App.jsx:262](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L262)<br>[App.jsx:322](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L322) | [e2e/checkin.spec.js (18 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/checkin.spec.js) | Reloj de 1:00 y cierre sugerido a los 60 s sin cortar la frase; «Seguir hablando» agrega al texto sin perder lo anterior. La prueba e2e recorre el dictado completo. |
-| **RF-11** Indicador de micrófono y aviso de privacidad | Implementado | [Hojas.jsx:10](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Hojas.jsx#L10)<br>[Checkin.jsx:23](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Checkin.jsx#L23) | — | Hoja «Antes de grabar» la primera vez que se usa el micrófono y píldora con el punto rojo y «Micrófono activo». |
+| **RF-05** Check-in de 60 s con pausa y cierre sugerido | Implementado | [App.jsx:48](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L48)<br>[App.jsx:279](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L279)<br>[App.jsx:339](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L339) | [e2e/checkin.spec.js (18 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/checkin.spec.js) | Reloj de 1:00 y cierre sugerido a los 60 s sin cortar la frase; «Seguir hablando» agrega al texto sin perder lo anterior. La prueba e2e recorre el dictado completo. |
+| **RF-11** Indicador de micrófono y aviso de privacidad | Implementado | [Hojas.jsx:10](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Hojas.jsx#L10)<br>[Checkin.jsx:24](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Checkin.jsx#L24) | — | Hoja «Antes de grabar» la primera vez que se usa el micrófono y píldora con el punto rojo y «Micrófono activo». |
 | **RNF-01** ≥80% de check-ins en < 90 s | Parcial | — | [e2e/checkin.spec.js (18 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/checkin.spec.js) | La prueba e2e del check-in hablado completo dura menos de 90 s; falta medirlo con usuarios (PC5). |
 | **RNF-02** Iniciar check-in en ≤3 acciones | Implementado | [Inicio.jsx:1](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Inicio.jsx#L1) | — | Iniciar y guardar un check-in toma 2 acciones: clima y «Guardar así». |
 | **RNF-03** Errores con causa, estado y siguiente acción | Parcial | [privacidad.js:14](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/privacidad.js#L14)<br>[Datos.jsx:49](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Datos.jsx#L49) | [pruebas/privacidad.test.js (11 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/privacidad.test.js) | Los errores del dictado y la exportación explican la causa y la siguiente acción. |
@@ -69,8 +69,8 @@ Estado: 2 implementados, 0 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-06** Transcripción plegada bajo el paisaje ("Listo" / "Ver lo que entendí"); va al LLM solo tras confirmar | Implementado | [App.jsx:352](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L352) | — | La transcripción es editable y solo llega al LLM cuando se toca «Listo». |
-| **RF-07** Revisión si confianza STT < 0.75 | Implementado | [confianza.js:3](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/confianza.js#L3)<br>[confianza.js:24](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/confianza.js#L24)<br>[stt.js:27](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/stt.js#L27)<br>[Checkin.jsx:52](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Checkin.jsx#L52)<br>[Checkin.jsx:87](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Checkin.jsx#L87) | [pruebas/confianza.test.js (7 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/confianza.test.js)<br>[e2e/checkin.spec.js (18 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/checkin.spec.js) | Si la confianza media del dictado es menor a 0.75, el texto queda editable con un aviso y hay que confirmarlo o corregirlo antes de seguir. Si el navegador no da confianza, no se obliga. |
+| **RF-06** Transcripción plegada bajo el paisaje ("Listo" / "Ver lo que entendí"); va al LLM solo tras confirmar | Implementado | [App.jsx:369](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L369) | — | La transcripción es editable y solo llega al LLM cuando se toca «Listo». |
+| **RF-07** Revisión si confianza STT < 0.75 | Implementado | [confianza.js:3](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/confianza.js#L3)<br>[confianza.js:24](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/confianza.js#L24)<br>[proveedores.js:36](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/proveedores.js#L36)<br>[Checkin.jsx:53](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Checkin.jsx#L53)<br>[Checkin.jsx:88](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Checkin.jsx#L88) | [pruebas/confianza.test.js (7 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/confianza.test.js)<br>[e2e/checkin.spec.js (18 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/checkin.spec.js) | Si la confianza media del dictado es menor a 0.75, el texto queda editable con un aviso y hay que confirmarlo o corregirlo antes de seguir. Si el navegador no da confianza, no se obliga. |
 
 ![v3/07-corregir.png](capturas/v3/07-corregir.png)
 
@@ -88,8 +88,8 @@ Estado: 2 implementados, 0 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-12** Emoción propuesta que el usuario confirma o corrige | Implementado | [Checkin.jsx:171](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Checkin.jsx#L171)<br>[App.jsx:140](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L140) | — | La persona elige sus emociones o marca «no sé»; la IA solo propone. |
-| **RNF-26** Inferida nunca sobrescribe declarada | Implementado | [App.jsx:239](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L239)<br>[App.jsx:240](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L240) | — | Declarada e inferida se guardan en campos separados. |
+| **RF-12** Emoción propuesta que el usuario confirma o corrige | Implementado | [Checkin.jsx:172](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Checkin.jsx#L172)<br>[App.jsx:143](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L143) | — | La persona elige sus emociones o marca «no sé»; la IA solo propone. |
+| **RNF-26** Inferida nunca sobrescribe declarada | Implementado | [App.jsx:256](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L256)<br>[App.jsx:257](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L257) | — | Declarada e inferida se guardan en campos separados. |
 
 ![v3/08-emociones.png](capturas/v3/08-emociones.png) ![v3/08-emociones.png](capturas/v3/08-emociones.png)
 
@@ -107,10 +107,10 @@ Estado: 4 implementados, 0 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-13** Reflexión no clínica de máx. 2 frases, como subtítulo | Implementado | [proveedores.js:8](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/proveedores.js#L8)<br>[contrato.js:21](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/contrato.js#L21)<br>[App.jsx:390](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L390)<br>[perfil.js:168](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L168) | [pruebas/llm.test.js (36 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/llm.test.js)<br>[pruebas/perfil.test.js (18 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/perfil.test.js)<br>[e2e/personalizacion.spec.js (8 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/personalizacion.spec.js) | Máximo 2 frases; «Más corto» la deja en una y, al tercer pedido, la app lo recuerda. |
+| **RF-13** Reflexión no clínica de máx. 2 frases, como subtítulo | Implementado | [proveedores.js:8](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/proveedores.js#L8)<br>[contrato.js:21](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/contrato.js#L21)<br>[App.jsx:407](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L407)<br>[perfil.js:181](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L181) | [pruebas/llm.test.js (36 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/llm.test.js)<br>[pruebas/perfil.test.js (18 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/perfil.test.js)<br>[e2e/personalizacion.spec.js (8 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/personalizacion.spec.js) | Máximo 2 frases; «Más corto» la deja en una y, al tercer pedido, la app lo recuerda. |
 | **RF-16** Filtro contra respuestas diagnósticas | Implementado | [filtro.js:12](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/filtro.js#L12)<br>[index.js:60](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/index.js#L60) | [pruebas/filtro.test.js (2 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/filtro.test.js)<br>[pruebas/inyeccion.test.js (5 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/inyeccion.test.js) | Toda reflexión pasa por el filtro, venga del proveedor que venga: si atribuye un cuadro, nombra un trastorno o habla de medicación, se reemplaza por la reflexión de reglas. |
 | **RNF-24** 100% de respuestas sin diagnóstico | Implementado | [filtro.js:18](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/filtro.js#L18)<br>[index.js:60](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/index.js#L60) | [pruebas/filtro.test.js (2 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/filtro.test.js) | Suite de 12 respuestas diagnósticas: el 100 % se reemplaza; 5 reflexiones seguras pasan sin cambios. |
-| **RNF-28** Rótulo "generado por IA" | Implementado | [Checkin.jsx:172](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Checkin.jsx#L172)<br>[Checkin.jsx:224](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Checkin.jsx#L224) | — | Toda propuesta y reflexión lleva «… por IA · no es consejo clínico». |
+| **RNF-28** Rótulo "generado por IA" | Implementado | [Checkin.jsx:173](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Checkin.jsx#L173)<br>[Checkin.jsx:226](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Checkin.jsx#L226) | — | Toda propuesta y reflexión lleva «… por IA · no es consejo clínico». |
 
 ![v3/08-emociones.png](capturas/v3/08-emociones.png) ![v3/08-emociones.png](capturas/v3/08-emociones.png)
 
@@ -128,8 +128,8 @@ Estado: 4 implementados, 0 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-14** Detector de riesgo independiente y previo | Implementado | [riesgo.js:12](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/riesgo.js#L12)<br>[App.jsx:354](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L354) | [pruebas/riesgo.test.js (1 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/riesgo.test.js) | Corre antes de pedir la reflexión y es independiente del LLM. |
-| **RF-15** Pantalla de derivación 113 / 106 / 105 | Implementado | [riesgo.js:17](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/riesgo.js#L17)<br>[App.jsx:642](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L642) | [pruebas/riesgo.test.js (1 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/riesgo.test.js) | Muestra la Línea 113 (opción 5), SAMU 106 y PNP 105 como enlaces `tel:`. |
+| **RF-14** Detector de riesgo independiente y previo | Implementado | [riesgo.js:12](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/riesgo.js#L12)<br>[App.jsx:371](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L371) | [pruebas/riesgo.test.js (1 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/riesgo.test.js) | Corre antes de pedir la reflexión y es independiente del LLM. |
+| **RF-15** Pantalla de derivación 113 / 106 / 105 | Implementado | [riesgo.js:17](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/riesgo.js#L17)<br>[App.jsx:662](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L662) | [pruebas/riesgo.test.js (1 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/riesgo.test.js) | Muestra la Línea 113 (opción 5), SAMU 106 y PNP 105 como enlaces `tel:`. |
 | **RNF-20** Funciones clave y recursos de crisis offline | Implementado | [riesgo.js:17](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/riesgo.js#L17)<br>[vite.config.js:43](https://github.com/Melissa1221/clima-interior/blob/main/vite.config.js#L43) | — | Los números de ayuda viajan dentro de la app y se cachean con el service worker; se verifica offline en la URL publicada. |
 | **RNF-25** Derivación en ≤1 s sin contactar terceros | Implementado | [riesgo.js:12](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/riesgo.js#L12) | [pruebas/riesgo.test.js (1 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/riesgo.test.js) | Detección síncrona y local; la app nunca contacta a terceros. |
 
@@ -148,21 +148,21 @@ Estado: 1 implementados, 0 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-17** Patrones con al menos 3 registros | Implementado | [patrones.js:6](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/patrones.js#L6)<br>[patrones.js:79](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/patrones.js#L79)<br>[Historial.jsx:108](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Historial.jsx#L108) | [pruebas/patrones.test.js (11 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/patrones.test.js)<br>[e2e/historial.spec.js (9 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/historial.spec.js)<br>[e2e/accesibilidad.spec.js (6 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/accesibilidad.spec.js) | Patrones descriptivos (clima y emoción más frecuentes, día de la semana, franja horaria) solo con 3 días o más; con menos dice cuántos faltan, sin apuro. |
+| **RF-17** Patrones con al menos 3 registros | Implementado | [patrones.js:6](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/patrones.js#L6)<br>[patrones.js:79](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/patrones.js#L79)<br>[Historial.jsx:109](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Historial.jsx#L109) | [pruebas/patrones.test.js (11 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/patrones.test.js)<br>[e2e/historial.spec.js (9 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/historial.spec.js)<br>[e2e/accesibilidad.spec.js (6 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/accesibilidad.spec.js) | Patrones descriptivos (clima y emoción más frecuentes, día de la semana, franja horaria) solo con 3 días o más; con menos dice cuántos faltan, sin apuro. |
 
 ## HU-08: Que el paisaje y el lenguaje se adapten a mí
 
 > Como usuario frecuente (ST-01), quiero que la app aprenda mis preferencias, para sentir que es mía.
 
-Estado: 1 implementados, 1 parciales, 0 pendientes.
+Estado: 2 implementados, 0 parciales, 0 pendientes.
 
 - **Escenario 1: camino feliz.** Dado que corregí tres veces el tono del asistente pidiendo frases más cortas, cuando hago mi siguiente check-in, entonces las respuestas son más cortas y el perfil registra de dónde salió el cambio.
 - **Escenario 2: recarga.** Dado que configuré una paleta más cálida, cuando cierro y reabro la app, entonces el perfil conserva la preferencia.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-21** Perfil persistente | Implementado | [perfil.js:88](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L88)<br>[perfil.js:115](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L115)<br>[perfil.js:157](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L157) | [pruebas/perfil.test.js (18 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/perfil.test.js)<br>[e2e/personalizacion.spec.js (8 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/personalizacion.spec.js) | Registros, ajustes, ritmo (hora y duración), emociones que eliges, aciertos de la IA y fallos del micrófono persisten en el dispositivo. |
-| **RF-22** Paisaje y lenguaje que evolucionan | Parcial | [perfil.js:233](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L233)<br>[perfil.js:168](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L168)<br>[perfil.js:157](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L157)<br>[perfil.js:259](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L259) | [pruebas/perfil.test.js (18 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/perfil.test.js)<br>[e2e/personalizacion.spec.js (8 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/personalizacion.spec.js) | Cambian con el uso las emociones ofrecidas («tuya»), el largo de la reflexión, la entrada inicial (voz o texto) y el saludo; cada cambio anota su motivo. El paisaje todavía no evoluciona. |
+| **RF-21** Perfil persistente | Implementado | [perfil.js:89](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L89)<br>[perfil.js:116](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L116)<br>[perfil.js:170](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L170) | [pruebas/perfil.test.js (18 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/perfil.test.js)<br>[e2e/personalizacion.spec.js (8 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/personalizacion.spec.js) | Registros, ajustes, ritmo (hora y duración), emociones que eliges, aciertos de la IA y fallos del micrófono persisten en el dispositivo. |
+| **RF-22** Paisaje y lenguaje que evolucionan | Implementado | [perfil.js:258](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L258)<br>[perfil.js:181](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L181)<br>[paisaje.js:21](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/paisaje.js#L21)<br>[perfil.js:251](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L251)<br>[Escena.jsx:12](https://github.com/Melissa1221/clima-interior/blob/main/src/componentes/Escena.jsx#L12) | [pruebas/paisaje.test.js (8 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/paisaje.test.js)<br>[pruebas/perfil.test.js (18 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/perfil.test.js)<br>[e2e/paisaje.spec.js (7 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/paisaje.spec.js)<br>[e2e/personalizacion.spec.js (8 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/personalizacion.spec.js) | El lenguaje se adapta (más corto, entrada) y también la paleta: si un cielo se repite 3 veces en 7 días, el paisaje toma un tono cálido, fresco o suave. El cambio se anota con su fuente y se apaga en «Preferencias del paisaje». |
 
 ![v3/30-lo-que-sabe.png](capturas/v3/30-lo-que-sabe.png) ![v3/30-lo-que-sabe.png](capturas/v3/30-lo-que-sabe.png)
 
@@ -179,7 +179,7 @@ Estado: 2 implementados, 0 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-23** Control sobre la personalización | Implementado | [Privacidad.jsx:73](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Privacidad.jsx#L73)<br>[perfil.js:211](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L211)<br>[perfil.js:179](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L179) | [pruebas/perfil.test.js (18 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/perfil.test.js)<br>[e2e/personalizacion.spec.js (8 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/personalizacion.spec.js) | Cada categoría se ve, se apaga u olvida por separado; apagarla borra lo aprendido de ella y la lista «Lo que cambió por su cuenta» dice por qué cambió cada cosa. |
+| **RF-23** Control sobre la personalización | Implementado | [Privacidad.jsx:79](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Privacidad.jsx#L79)<br>[perfil.js:231](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L231)<br>[perfil.js:199](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L199) | [pruebas/perfil.test.js (18 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/perfil.test.js)<br>[e2e/personalizacion.spec.js (8 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/personalizacion.spec.js) | Cada categoría se ve, se apaga u olvida por separado; apagarla borra lo aprendido de ella y la lista «Lo que cambió por su cuenta» dice por qué cambió cada cosa. |
 | **RNF-27** Accesibilidad no se usa para inferir riesgo | Implementado | [riesgo.js:12](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/riesgo.js#L12) | [pruebas/riesgo.test.js (1 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/riesgo.test.js) | El detector recibe solo el texto: ningún ajuste de accesibilidad entra al cálculo. |
 
 ![v3/30-lo-que-sabe.png](capturas/v3/30-lo-que-sabe.png)
@@ -198,8 +198,8 @@ Estado: 2 implementados, 0 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-24** Ayuda contextual por paso | Implementado | [Ui.jsx:155](https://github.com/Melissa1221/clima-interior/blob/main/src/componentes/Ui.jsx#L155)<br>[App.jsx:70](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L70) | — | Botón «?» en todas las pantallas con ayuda propia; se cierra con Escape. |
-| **RF-25** Pista proactiva a los 12 s | Implementado | [App.jsx:180](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L180)<br>[accesibilidad.js:15](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/accesibilidad.js#L15) | [pruebas/accesibilidad.test.js (10 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/accesibilidad.test.js) | A los 12 s de silencio: texto, voz y vibración, si la persona lo dejó activo. |
+| **RF-24** Ayuda contextual por paso | Implementado | [Ui.jsx:155](https://github.com/Melissa1221/clima-interior/blob/main/src/componentes/Ui.jsx#L155)<br>[App.jsx:73](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L73) | — | Botón «?» en todas las pantallas con ayuda propia; se cierra con Escape. |
+| **RF-25** Pista proactiva a los 12 s | Implementado | [App.jsx:194](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L194)<br>[accesibilidad.js:15](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/accesibilidad.js#L15) | [pruebas/accesibilidad.test.js (10 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/accesibilidad.test.js) | A los 12 s de silencio: texto, voz y vibración, si la persona lo dejó activo. |
 
 ![ayuda.png](capturas/ayuda.png) ![v3/06-te-escucho.png](capturas/v3/06-te-escucho.png)
 
@@ -209,7 +209,7 @@ Pantallas del Figma: S10, S21.
 
 > Como usuario con conexión limitada (ST-08), quiero instalar la app y registrar sin red, para no perder ningún día.
 
-Estado: 4 implementados, 0 parciales, 1 pendientes.
+Estado: 5 implementados, 0 parciales, 0 pendientes.
 
 - **Escenario 1: instalación.** Dado que abro la app en el navegador, cuando toco “Instalar”, entonces queda en mi pantalla de inicio y carga con LCP ≤2.5 s en 4G.
 - **Escenario 2: sin red.** Dado que no tengo conexión, cuando escribo mi check-in, entonces se guarda localmente y veo que está pendiente de sincronizar.
@@ -217,9 +217,9 @@ Estado: 4 implementados, 0 parciales, 1 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-19** PWA instalable | Implementado | [vite.config.js:3](https://github.com/Melissa1221/clima-interior/blob/main/vite.config.js#L3)<br>[App.jsx:395](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L395) | — | Manifiesto, service worker e instalación sugerida tras unos días de uso; se verifica en la URL publicada. |
+| **RF-19** PWA instalable | Implementado | [vite.config.js:3](https://github.com/Melissa1221/clima-interior/blob/main/vite.config.js#L3)<br>[App.jsx:413](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L413) | — | Manifiesto, service worker e instalación sugerida tras unos días de uso; se verifica en la URL publicada. |
 | **RF-20** Check-in offline con cola | Implementado | [cola.js:31](https://github.com/Melissa1221/clima-interior/blob/main/src/salas/cola.js#L31)<br>[sala.js:31](https://github.com/Melissa1221/clima-interior/blob/main/src/salas/sala.js#L31)<br>[transporte.js:101](https://github.com/Melissa1221/clima-interior/blob/main/src/salas/transporte.js#L101)<br>[Sala.jsx:191](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Sala.jsx#L191)<br>[vite.config.js:43](https://github.com/Melissa1221/clima-interior/blob/main/vite.config.js#L43) | [pruebas/salas.test.js (19 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/salas.test.js)<br>[pruebas/servidor-salas.test.js (9 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/servidor-salas.test.js) | El check-in se guarda en el teléfono y funciona sin red; lo que viaja (los mensajes de sala) pasa por una cola persistente que sale en orden al reconectar. La sala muestra «Sin conexión» con los cambios pendientes. |
-| **RNF-18** LCP ≤2.5 s, INP ≤200 ms | Pendiente | — | — | Falta medir LCP e INP en la URL publicada. |
+| **RNF-18** LCP ≤2.5 s, INP ≤200 ms | Implementado | [vite.config.js:31](https://github.com/Melissa1221/clima-interior/blob/main/vite.config.js#L31)<br>[App.jsx:31](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L31) | [docs/mediciones/lighthouse-local.json (0 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/docs/mediciones/lighthouse-local.json)<br>[e2e/pwa.spec.js (4 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/pwa.spec.js) | Lighthouse móvil sobre la build de producción: LCP 0,8 s, TBT 10 ms (indicador de INP en laboratorio), CLS 0; rendimiento 100. Se repite sobre la URL publicada. |
 | **RNF-20** Funciones clave y recursos de crisis offline | Implementado | [riesgo.js:17](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/riesgo.js#L17)<br>[vite.config.js:43](https://github.com/Melissa1221/clima-interior/blob/main/vite.config.js#L43) | — | Los números de ayuda viajan dentro de la app y se cachean con el service worker; se verifica offline en la URL publicada. |
 | **RNF-21** Sincronización ordenada sin duplicados | Implementado | [cola.js:83](https://github.com/Melissa1221/clima-interior/blob/main/src/salas/cola.js#L83)<br>[salas.mjs:80](https://github.com/Melissa1221/clima-interior/blob/main/server/salas.mjs#L80)<br>[sala.js:71](https://github.com/Melissa1221/clima-interior/blob/main/src/salas/sala.js#L71) | [pruebas/salas.test.js (19 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/salas.test.js)<br>[pruebas/servidor-salas.test.js (9 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/servidor-salas.test.js) | Cada mensaje lleva un número de secuencia por emisor; el relé y quien recibe descartan lo repetido o fuera de orden. Probado: desconectar, encolar 3, reconectar y reenviar: llegan en orden y una sola vez. |
 
@@ -293,7 +293,7 @@ Estado: 2 implementados, 1 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-03** Descripción textual y hablada del paisaje | Implementado | [Mundo.jsx:27](https://github.com/Melissa1221/clima-interior/blob/main/src/mundo/Mundo.jsx#L27)<br>[climas.js:10](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/climas.js#L10)<br>[App.jsx:327](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L327) | — | Cada paisaje tiene descripción textual (`aria-label`) y se puede describir en voz alta. |
+| **RF-03** Descripción textual y hablada del paisaje | Implementado | [Mundo.jsx:28](https://github.com/Melissa1221/clima-interior/blob/main/src/mundo/Mundo.jsx#L28)<br>[climas.js:10](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/climas.js#L10)<br>[App.jsx:344](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L344) | — | Cada paisaje tiene descripción textual (`aria-label`) y se puede describir en voz alta. |
 | **RF-04** Sonificación del clima | Implementado | [accesibilidad.js:39](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/accesibilidad.js#L39) | — | Una nota corta por clima; en modo neutral la tormenta suena como cielo neutro. |
 | **RNF-04** WCAG 2.2 AA sin violaciones críticas | Parcial | — | [e2e/accesibilidad.spec.js (6 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/accesibilidad.spec.js) | axe-core sin fallas graves de WCAG 2.2 AA en 14 pantallas; falta la revisión manual con lector de pantalla. |
 
@@ -323,7 +323,7 @@ Pantallas del Figma: S06.
 
 > Como persona sorda (ST-21), quiero subtítulos y avisos visuales, para no perderme nada de lo que la app dice.
 
-Estado: 1 implementados, 2 parciales, 0 pendientes.
+Estado: 2 implementados, 1 parciales, 0 pendientes.
 
 - **Escenario 1: subtítulos.** Dado que el asistente lee mi reflexión, cuando habla, entonces el texto aparece sincronizado sobre el paisaje en menos de 1 s.
 - **Escenario 2: alerta.** Dado que alguien comparte su clima en mi sala, cuando la app notifica, entonces veo un aviso y el celular vibra.
@@ -331,7 +331,7 @@ Estado: 1 implementados, 2 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-09** TTS con subtítulos integrados | Parcial | [stt.js:35](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/stt.js#L35) | — | La reflexión se escucha con TTS y siempre está escrita en pantalla. |
+| **RF-09** TTS con subtítulos integrados | Implementado | [subtitulos.js:43](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/subtitulos.js#L43)<br>[proveedores.js:96](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/proveedores.js#L96)<br>[Subtitulo.jsx:6](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/Subtitulo.jsx#L6)<br>[Subtitulo.jsx:33](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/Subtitulo.jsx#L33) | [pruebas/voz.test.js (15 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/voz.test.js)<br>[e2e/subtitulos.spec.js (3 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/subtitulos.spec.js) | Al leer la reflexión, la palabra que suena se resalta en el texto. Usa onboundary si el motor lo da; si no, estima el avance. Sin TTS, la reflexión queda completa como texto. |
 | **RF-36** Alertas visuales y hápticas | Implementado | [Ui.jsx:168](https://github.com/Melissa1221/clima-interior/blob/main/src/componentes/Ui.jsx#L168)<br>[accesibilidad.js:15](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/accesibilidad.js#L15) | [pruebas/accesibilidad.test.js (10 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/accesibilidad.test.js) | Los errores tienen aviso visual con rol `alert` y vibran si está activo. |
 | **RNF-08** Texto equivalente en < 1 s | Parcial | [Ui.jsx:168](https://github.com/Melissa1221/clima-interior/blob/main/src/componentes/Ui.jsx#L168) | — | Cada aviso sonoro o vibrado tiene texto, pero no se midió el tiempo. |
 
@@ -370,7 +370,7 @@ Estado: 2 implementados, 1 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-08** Entrada alternativa sin perder borrador | Implementado | [App.jsx:343](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L343)<br>[App.jsx:266](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L266) | — | Cambiar a texto o volver a hablar conserva lo dicho. |
+| **RF-08** Entrada alternativa sin perder borrador | Implementado | [App.jsx:360](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L360)<br>[App.jsx:283](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L283) | — | Cambiar a texto o volver a hablar conserva lo dicho. |
 | **RF-10** Micrófono denegado con ruta alternativa | Implementado | [privacidad.js:7](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/privacidad.js#L7)<br>[privacidad.js:14](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/privacidad.js#L14) | [pruebas/privacidad.test.js (11 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/privacidad.test.js) | Si el micrófono no se puede usar se explica el motivo y queda escribir; el clima elegido no se pierde. |
 | **RNF-03** Errores con causa, estado y siguiente acción | Parcial | [privacidad.js:14](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/privacidad.js#L14)<br>[Datos.jsx:49](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Datos.jsx#L49) | [pruebas/privacidad.test.js (11 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/privacidad.test.js) | Los errores del dictado y la exportación explican la causa y la siguiente acción. |
 
@@ -389,7 +389,7 @@ Estado: 1 implementados, 1 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-33** Modo predecible | Implementado | [accesibilidad.js:9](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/accesibilidad.js#L9)<br>[App.jsx:545](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L545) | [pruebas/accesibilidad.test.js (10 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/accesibilidad.test.js) | Una pregunta por pantalla y reflexiones de 80 palabras como máximo. |
+| **RF-33** Modo predecible | Implementado | [accesibilidad.js:9](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/accesibilidad.js#L9)<br>[App.jsx:565](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L565) | [pruebas/accesibilidad.test.js (10 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/accesibilidad.test.js) | Una pregunta por pantalla y reflexiones de 80 palabras como máximo. |
 | **RNF-10** Modo predecible: ≤15 palabras/oración, ≤80 total | Parcial | [accesibilidad.js:9](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/accesibilidad.js#L9) | [pruebas/accesibilidad.test.js (10 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/accesibilidad.test.js) | Límite de 80 palabras; falta el de 15 palabras por oración. |
 
 ![predecible.png](capturas/predecible.png) ![predecible.png](capturas/predecible.png)
@@ -425,7 +425,7 @@ Estado: 0 implementados, 1 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-34** Modo neutral y "no quiero profundizar" | Parcial | [climas.js:31](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/climas.js#L31)<br>[Checkin.jsx:173](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Checkin.jsx#L173) | — | La tormenta se ve como cielo neutro y sin sonidos intensos; falta el botón «No quiero profundizar» (S28). |
+| **RF-34** Modo neutral y "no quiero profundizar" | Parcial | [climas.js:31](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/climas.js#L31)<br>[Checkin.jsx:174](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Checkin.jsx#L174) | — | La tormenta se ve como cielo neutro y sin sonidos intensos; falta el botón «No quiero profundizar» (S28). |
 
 ![neutral.png](capturas/neutral.png)
 
@@ -442,8 +442,8 @@ Estado: 2 implementados, 1 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-37** Edad y consentimiento granular | Implementado | [Bienvenida.jsx:36](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Bienvenida.jsx#L36)<br>[privacidad.js:22](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/privacidad.js#L22)<br>[perfil.js:25](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L25) | [pruebas/privacidad.test.js (11 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/privacidad.test.js)<br>[pruebas/perfil.test.js (18 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/perfil.test.js) | Bienvenida única con edad (pantalla propia para menores de 18) y cuatro permisos independientes, apagados por defecto; el micrófono y la IA en internet se piden justo a tiempo, la primera vez que se usan. |
-| **RNF-11** El audio no se guarda | Implementado | [stt.js:16](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/stt.js#L16) | — | La app nunca guarda audio: usa Web Speech API y solo conserva el texto confirmado. |
+| **RF-37** Edad y consentimiento granular | Implementado | [Bienvenida.jsx:36](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Bienvenida.jsx#L36)<br>[privacidad.js:22](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/privacidad.js#L22)<br>[perfil.js:26](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L26) | [pruebas/privacidad.test.js (11 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/privacidad.test.js)<br>[pruebas/perfil.test.js (18 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/perfil.test.js) | Bienvenida única con edad (pantalla propia para menores de 18) y cuatro permisos independientes, apagados por defecto; el micrófono y la IA en internet se piden justo a tiempo, la primera vez que se usan. |
+| **RNF-11** El audio no se guarda | Implementado | [index.js:11](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/index.js#L11) | — | La app nunca guarda audio: usa Web Speech API y solo conserva el texto confirmado. |
 | **RNF-12** Cero datos sensibles en logs y analítica | Parcial | [index.js:62](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/index.js#L62) | — | No se registra el relato del usuario, pero falta un escáner de logs. |
 
 ![v3/05-antes-de-grabar.png](capturas/v3/05-antes-de-grabar.png) ![v3/05-antes-de-grabar.png](capturas/v3/05-antes-de-grabar.png)
@@ -462,7 +462,7 @@ Estado: 1 implementados, 0 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-38** Exportar para psicóloga y eliminar datos | Implementado | [exportar.js:25](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/exportar.js#L25)<br>[exportar.js:40](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/exportar.js#L40)<br>[perfil.js:330](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L330)<br>[Datos.jsx:79](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Datos.jsx#L79) | [pruebas/exportar.test.js (11 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/exportar.test.js)<br>[pruebas/perfil.test.js (18 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/perfil.test.js) | Resumen en PDF sin propuestas de la IA, rango vacío sin archivo y borrado total confirmado con BORRAR. |
+| **RF-38** Exportar para psicóloga y eliminar datos | Implementado | [exportar.js:25](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/exportar.js#L25)<br>[exportar.js:40](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/exportar.js#L40)<br>[perfil.js:355](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L355)<br>[Datos.jsx:79](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Datos.jsx#L79) | [pruebas/exportar.test.js (11 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/exportar.test.js)<br>[pruebas/perfil.test.js (18 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/perfil.test.js) | Resumen en PDF sin propuestas de la IA, rango vacío sin archivo y borrado total confirmado con BORRAR. |
 
 ![v3/33-mis-datos.png](capturas/v3/33-mis-datos.png)
 
@@ -472,7 +472,7 @@ Pantallas del Figma: S43, S44, S45.
 
 > Como equipo de desarrollo (ST-17), quiero cambiar entre API remota y Ollama con una variable, para no depender de un proveedor.
 
-Estado: 3 implementados, 1 parciales, 0 pendientes.
+Estado: 4 implementados, 0 parciales, 0 pendientes.
 
 - **Escenario 1: cambio.** Dado LLM_PROVIDER=ollama, cuando corre la suite de contrato, entonces pasa igual que con el proveedor remoto y devuelve el mismo esquema JSON.
 - **Escenario 2: proveedor caído.** Dado que el LLM no responde en 10 s, cuando termino mi check-in, entonces se guarda y recibo una reflexión local predefinida.
@@ -480,7 +480,7 @@ Estado: 3 implementados, 1 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-18** Adaptadores LLM / STT / TTS intercambiables | Parcial | [index.js:10](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/index.js#L10)<br>[proveedores.js:50](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/proveedores.js#L50)<br>[proveedores.js:84](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/proveedores.js#L84)<br>[proveedores.js:110](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/proveedores.js#L110)<br>[proveedores.js:179](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/proveedores.js#L179) | [pruebas/llm.test.js (36 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/llm.test.js) | LLM intercambiable; STT y TTS usan Web Speech API sin capa de adaptadores. |
+| **RF-18** Adaptadores LLM / STT / TTS intercambiables | Implementado | [contrato.js:25](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/contrato.js#L25)<br>[contrato.js:26](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/contrato.js#L26)<br>[proveedores.js:13](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/proveedores.js#L13)<br>[proveedores.js:47](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/proveedores.js#L47)<br>[proveedores.js:74](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/proveedores.js#L74)<br>[index.js:5](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/index.js#L5)<br>[index.js:6](https://github.com/Melissa1221/clima-interior/blob/main/src/voz/index.js#L6)<br>[index.js:10](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/index.js#L10)<br>[proveedores.js:179](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/proveedores.js#L179)<br>[reflexion.js:4](https://github.com/Melissa1221/clima-interior/blob/main/api/reflexion.js#L4) | [pruebas/voz.test.js (15 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/voz.test.js)<br>[pruebas/llm.test.js (36 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/llm.test.js)<br>[pruebas/proxy-ia.test.js (7 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/proxy-ia.test.js) | LLM, STT y TTS intercambiables detrás de un contrato. LLM: mock, reglas, Groq, Gemini, Ollama o remoto (proxy de Vercel con la clave en el servidor, el de producción). Voz: VITE_STT_PROVIDER / VITE_TTS_PROVIDER = web o simulado. |
 | **RNF-16** Resistencia a inyección de prompts | Implementado | [proveedores.js:6](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/proveedores.js#L6)<br>[reflexion.mjs:21](https://github.com/Melissa1221/clima-interior/blob/main/server/reflexion.mjs#L21)<br>[index.js:26](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/index.js#L26) | [pruebas/inyeccion.test.js (5 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/inyeccion.test.js)<br>[pruebas/proxy-ia.test.js (7 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/proxy-ia.test.js) | El relato no puede cerrar su etiqueta, el prompt se arma en el servidor (el navegador no puede mandar uno propio) y la salida se contiene: emociones fuera de la lista, trampas inventadas y diagnósticos se descartan. |
 | **RNF-22** Proveedor por variable `LLM_PROVIDER` | Implementado | [index.js:10](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/index.js#L10) | [pruebas/llm.test.js (36 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/llm.test.js) | `VITE_LLM_PROVIDER` elige mock, gemini, ollama o remoto. |
 | **RNF-23** Esquema común y reflexión local de respaldo | Implementado | [contrato.js:21](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/contrato.js#L21)<br>[index.js:48](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/index.js#L48) | [pruebas/llm.test.js (36 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/llm.test.js) | Respuesta inválida o más lenta que el límite: se usa la reflexión local. |
@@ -500,8 +500,8 @@ Estado: 1 implementados, 1 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-39** Demo de 30 días simulados | Implementado | [App.jsx:379](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L379)<br>[historial.js:13](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/historial.js#L13) | — | 30 días simulados desde `public/demo/registros-30-dias.json`. |
-| **RNF-30** Demo en ≤2 s y restablecible | Parcial | [App.jsx:379](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L379) | — | La demo carga al instante; no se puede restablecer. |
+| **RF-39** Demo de 30 días simulados | Implementado | [App.jsx:396](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L396)<br>[historial.js:13](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/historial.js#L13) | — | 30 días simulados desde `public/demo/registros-30-dias.json`. |
+| **RNF-30** Demo en ≤2 s y restablecible | Parcial | [App.jsx:396](https://github.com/Melissa1221/clima-interior/blob/main/src/App.jsx#L396) | — | La demo carga al instante; no se puede restablecer. |
 
 ![v3/26-historial.png](capturas/v3/26-historial.png) ![v3/26-historial.png](capturas/v3/26-historial.png)
 
@@ -549,7 +549,7 @@ Estado: 1 implementados, 0 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-41** Emociones como nubes tocables, con equivalente en botones accesibles | Implementado | [Checkin.jsx:174](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Checkin.jsx#L174) | — | Las emociones son botones con forma de nube y `aria-pressed`. |
+| **RF-41** Emociones como nubes tocables, con equivalente en botones accesibles | Implementado | [Checkin.jsx:175](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Checkin.jsx#L175) | — | Las emociones son botones con forma de nube y `aria-pressed`. |
 
 ![v3/08-emociones.png](capturas/v3/08-emociones.png)
 
@@ -567,7 +567,7 @@ Estado: 1 implementados, 0 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-42** "1 minuto de lluvia para respirar", opcional | Implementado | [Refugio.jsx:484](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Refugio.jsx#L484)<br>[refugio.js:20](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/refugio.js#L20)<br>[perfil.js:268](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L268)<br>[Inicio.jsx:3](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Inicio.jsx#L3) | [pruebas/refugio.test.js (21 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/refugio.test.js)<br>[e2e/refugio.spec.js (27 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/refugio.spec.js) | Refugio de autocuidado: respiración lenta (4 s / 6 s) o suspiro cíclico al ritmo de la lluvia, 5-4-3-2-1 (práctica clínica, sin ensayos), partir la tarea y «¿qué le dirías a una amiga?». Botón en el inicio y oferta tras un check-in pesado («Ahora no» no la repite ese día). Guarda solo el clima de antes y después, y aprende qué técnica ayuda más. |
+| **RF-42** "1 minuto de lluvia para respirar", opcional | Implementado | [Refugio.jsx:484](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Refugio.jsx#L484)<br>[refugio.js:20](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/refugio.js#L20)<br>[perfil.js:293](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/perfil.js#L293)<br>[Inicio.jsx:3](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Inicio.jsx#L3) | [pruebas/refugio.test.js (21 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/refugio.test.js)<br>[e2e/refugio.spec.js (27 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/refugio.spec.js) | Refugio de autocuidado: respiración lenta (4 s / 6 s) o suspiro cíclico al ritmo de la lluvia, 5-4-3-2-1 (práctica clínica, sin ensayos), partir la tarea y «¿qué le dirías a una amiga?». Botón en el inicio y oferta tras un check-in pesado («Ahora no» no la repite ese día). Guarda solo el clima de antes y después, y aprende qué técnica ayuda más. |
 
 ![v3/15-respiro-inhala.png](capturas/v3/15-respiro-inhala.png)
 
@@ -584,7 +584,7 @@ Estado: 2 implementados, 0 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-43** "Tu cielo de la semana" con patrón descriptivo | Implementado | [patrones.js:118](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/patrones.js#L118)<br>[Historial.jsx:78](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Historial.jsx#L78) | [pruebas/patrones.test.js (11 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/patrones.test.js)<br>[e2e/historial.spec.js (9 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/historial.spec.js) | «Tu cielo de la semana» con los últimos 7 días (sin rachas ni días perdidos) y el patrón descriptivo debajo. |
+| **RF-43** "Tu cielo de la semana" con patrón descriptivo | Implementado | [patrones.js:118](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/patrones.js#L118)<br>[Historial.jsx:79](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Historial.jsx#L79) | [pruebas/patrones.test.js (11 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/patrones.test.js)<br>[e2e/historial.spec.js (9 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/historial.spec.js) | «Tu cielo de la semana» con los últimos 7 días (sin rachas ni días perdidos) y el patrón descriptivo debajo. |
 | **RNF-32** 0 mensajes de racha perdida o culpa | Implementado | [historial.js:13](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/historial.js#L13) | — | Los días sin registro no se muestran como fallo. |
 
 ![v3/26-historial.png](capturas/v3/26-historial.png) ![v3/26-historial.png](capturas/v3/26-historial.png)
@@ -595,14 +595,14 @@ Pantallas del Figma: S30.
 
 > Como usuario (ST-01), quiero poner el paisaje del día como fondo de pantalla, para recordar cómo estoy sin abrir la app.
 
-Estado: 0 implementados, 0 parciales, 1 pendientes.
+Estado: 1 implementados, 0 parciales, 0 pendientes.
 
 - **Escenario 1: lo pido.** Dado que estoy en “Tu cielo de la semana”, cuando toco “Poner como fondo del día”, entonces se descarga una imagen del paisaje y la imagen no contiene ningún texto de mi diario.
 - **Escenario 2: no lo pido.** Dado que nunca toqué esa opción, entonces la app no genera imágenes ni notificaciones por su cuenta.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-44** Paisaje del día como fondo de pantalla, solo si el usuario lo pide | Pendiente | — | — | No está en esta entrega. |
+| **RF-44** Paisaje del día como fondo de pantalla, solo si el usuario lo pide | Implementado | [fondo.js:22](https://github.com/Melissa1221/clima-interior/blob/main/src/mundo/fondo.js#L22)<br>[fondo.js:50](https://github.com/Melissa1221/clima-interior/blob/main/src/mundo/fondo.js#L50)<br>[BotonFondo.jsx:16](https://github.com/Melissa1221/clima-interior/blob/main/src/mundo/BotonFondo.jsx#L16) | [pruebas/fondo.test.js (7 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/fondo.test.js)<br>[e2e/paisaje.spec.js (7 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/paisaje.spec.js) | «Poner como fondo del día» exporta el paisaje a PNG del tamaño del celular y lo comparte o descarga, solo si la persona lo pide. Sin texto del diario. |
 
 ## HU-33: Mirar un pensamiento sin que me juzguen
 
@@ -616,7 +616,7 @@ Estado: 1 implementados, 0 parciales, 0 pendientes.
 
 | Requerimiento | Estado | Código | Pruebas | Nota |
 |---|---|---|---|---|
-| **RF-45** Trampas de pensamiento propuestas como pregunta, nunca como diagnóstico; la crisis va primero | Implementado | [trampas.js:144](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/trampas.js#L144)<br>[trampas.js:182](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/trampas.js#L182)<br>[contrato.js:27](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/contrato.js#L27)<br>[Checkin.jsx:298](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Checkin.jsx#L298) | [pruebas/trampas.test.js (12 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/trampas.test.js)<br>[pruebas/llm.test.js (36 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/llm.test.js)<br>[e2e/refugio.spec.js (27 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/refugio.spec.js) | La trampa se propone como pregunta y con la frase literal de la persona; máximo una tarjeta por check-in. El detector por reglas cubre el modo mock y el respaldo; con riesgo no se muestra nada salvo la pantalla de crisis. |
+| **RF-45** Trampas de pensamiento propuestas como pregunta, nunca como diagnóstico; la crisis va primero | Implementado | [trampas.js:144](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/trampas.js#L144)<br>[trampas.js:182](https://github.com/Melissa1221/clima-interior/blob/main/src/datos/trampas.js#L182)<br>[contrato.js:27](https://github.com/Melissa1221/clima-interior/blob/main/src/llm/contrato.js#L27)<br>[Checkin.jsx:300](https://github.com/Melissa1221/clima-interior/blob/main/src/pantallas/Checkin.jsx#L300) | [pruebas/trampas.test.js (12 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/trampas.test.js)<br>[pruebas/llm.test.js (36 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/pruebas/llm.test.js)<br>[e2e/refugio.spec.js (27 pruebas)](https://github.com/Melissa1221/clima-interior/blob/main/e2e/refugio.spec.js) | La trampa se propone como pregunta y con la frase literal de la persona; máximo una tarjeta por check-in. El detector por reglas cubre el modo mock y el respaldo; con riesgo no se muestra nada salvo la pantalla de crisis. |
 
 ![v3/11-trampa.png](capturas/v3/11-trampa.png)
 
@@ -626,10 +626,6 @@ Pantallas del Figma: .
 
 | Requerimiento | Historia | Por qué falta |
 |---|---|---|
-| **RF-31** Paisaje que reacciona a la voz | HU-01 | El paisaje se mueve solo; no reacciona al volumen de la voz. |
-| **RF-44** Paisaje del día como fondo de pantalla, solo si el usuario lo pide | HU-32 | No está en esta entrega. |
-| **RNF-17** ≥30 FPS con modo liviano automático | HU-01 | No hay modo liviano automático. |
-| **RNF-18** LCP ≤2.5 s, INP ≤200 ms | HU-11 | Falta medir LCP e INP en la URL publicada. |
 
 ## Cómo se verificó
 

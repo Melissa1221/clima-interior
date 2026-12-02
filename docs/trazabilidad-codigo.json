@@ -84,7 +84,7 @@
     "codigo": [
       "src/voz/confianza.js::export const UMBRAL_CONFIANZA = 0.75",
       "src/voz/confianza.js::export function necesitaRevision(confianza, umbral = UMBRAL_CONFIANZA) {",
-      "src/voz/stt.js::alTexto(texto, confianzaMedia(e.results))",
+      "src/voz/proveedores.js::alTexto(texto, confianzaMedia(e.results))",
       "src/pantallas/Checkin.jsx::export const AVISO_REVISAR = 'No estoy segura de haberte entendido bien. Revisa el texto antes de seguir.'",
       "src/pantallas/Checkin.jsx::? <Boton disabled={!texto.trim()} onClick={onRevisado}>Está bien así</Boton>"
     ],
@@ -112,16 +112,22 @@
     "nota": "Cambiar a texto o volver a hablar conserva lo dicho."
   },
   "RF-09": {
-    "estado": "parcial",
+    "estado": "implementado",
     "codigo": [
-      "src/voz/stt.js::export function decir"
+      "src/voz/subtitulos.js::export function crearSeguidor",
+      "src/voz/proveedores.js::u.onboundary = (e) =>",
+      "src/voz/Subtitulo.jsx::export function useLectura",
+      "src/voz/Subtitulo.jsx::export function TextoLeido"
     ],
-    "pruebas": [],
+    "pruebas": [
+      "pruebas/voz.test.js",
+      "e2e/subtitulos.spec.js"
+    ],
     "pantallas": [
       "S19"
     ],
     "captura": "v3/08-emociones.png",
-    "nota": "La reflexión se escucha con TTS y siempre está escrita en pantalla."
+    "nota": "Al leer la reflexión, la palabra que suena se resalta en el texto. Usa onboundary si el motor lo da; si no, estima el avance. Sin TTS, la reflexión queda completa como texto."
   },
   "RF-10": {
     "estado": "implementado",
@@ -249,22 +255,29 @@
     "nota": "Patrones descriptivos (clima y emoción más frecuentes, día de la semana, franja horaria) solo con 3 días o más; con menos dice cuántos faltan, sin apuro."
   },
   "RF-18": {
-    "estado": "parcial",
+    "estado": "implementado",
     "codigo": [
+      "src/voz/contrato.js::export const validarSTT",
+      "src/voz/contrato.js::export const validarTTS",
+      "src/voz/proveedores.js::export const sttWeb",
+      "src/voz/proveedores.js::export function crearSttSimulado",
+      "src/voz/proveedores.js::export const ttsWeb",
+      "src/voz/index.js::export const sttActivo",
+      "src/voz/index.js::export const ttsActivo",
       "src/llm/index.js::export function proveedorActivo",
-      "src/llm/proveedores.js::export const mock",
-      "src/llm/proveedores.js::export const ollama",
-      "src/llm/proveedores.js::export const gemini",
-      "src/llm/proveedores.js::export const remoto"
+      "src/llm/proveedores.js::export const remoto = {",
+      "api/reflexion.js::export default async function handler(req, res) {"
     ],
     "pruebas": [
-      "pruebas/llm.test.js"
+      "pruebas/voz.test.js",
+      "pruebas/llm.test.js",
+      "pruebas/proxy-ia.test.js"
     ],
     "pantallas": [
       "S42"
     ],
     "captura": "v3/31-privacidad.png",
-    "nota": "LLM intercambiable; STT y TTS usan Web Speech API sin capa de adaptadores."
+    "nota": "LLM, STT y TTS intercambiables detrás de un contrato. LLM: mock, reglas, Groq, Gemini, Ollama o remoto (proxy de Vercel con la clave en el servidor, el de producción). Voz: VITE_STT_PROVIDER / VITE_TTS_PROVIDER = web o simulado."
   },
   "RF-19": {
     "estado": "implementado",
@@ -316,22 +329,25 @@
     "nota": "Registros, ajustes, ritmo (hora y duración), emociones que eliges, aciertos de la IA y fallos del micrófono persisten en el dispositivo."
   },
   "RF-22": {
-    "estado": "parcial",
+    "estado": "implementado",
     "codigo": [
       "src/datos/perfil.js::export function personalizarPropuesta",
       "src/datos/perfil.js::export function pedirMasCorto",
-      "src/datos/perfil.js::export function registrarFalloMic",
-      "src/datos/perfil.js::export function notaDeRitmo"
+      "src/datos/paisaje.js::export function tonoAprendido",
+      "src/datos/perfil.js::export const tonoDelPaisaje",
+      "src/componentes/Escena.jsx::export const TonoPaisaje = createContext(null)"
     ],
     "pruebas": [
+      "pruebas/paisaje.test.js",
       "pruebas/perfil.test.js",
+      "e2e/paisaje.spec.js",
       "e2e/personalizacion.spec.js"
     ],
     "pantallas": [
       "S40"
     ],
     "captura": "v3/30-lo-que-sabe.png",
-    "nota": "Cambian con el uso las emociones ofrecidas («tuya»), el largo de la reflexión, la entrada inicial (voz o texto) y el saludo; cada cambio anota su motivo. El paisaje todavía no evoluciona."
+    "nota": "El lenguaje se adapta (más corto, entrada) y también la paleta: si un cielo se repite 3 veces en 7 días, el paisaje toma un tono cálido, fresco o suave. El cambio se anota con su fuente y se apaga en «Preferencias del paisaje»."
   },
   "RF-23": {
     "estado": "implementado",
@@ -468,14 +484,22 @@
     "nota": "Ritual de tres pasos (tres palabras del día, exhalar juntos, frase de cierre con Garúa dormida), con «Saltar» en cada paso, retoma donde quedó y respeta movimiento reducido."
   },
   "RF-31": {
-    "estado": "pendiente",
-    "codigo": [],
-    "pruebas": [],
+    "estado": "implementado",
+    "codigo": [
+      "src/voz/volumen.js::export function nivelRMS",
+      "src/voz/volumen.js::export async function escucharVolumen",
+      "src/mundo/escucha.js::export function usePaisajeQueEscucha",
+      "src/estilos/mundo.css::[data-voz='activa'] .escena--escucha .mundo__niebla"
+    ],
+    "pruebas": [
+      "pruebas/volumen.test.js",
+      "e2e/paisaje.spec.js"
+    ],
     "pantallas": [
       "S08"
     ],
     "captura": null,
-    "nota": "El paisaje se mueve solo; no reacciona al volumen de la voz."
+    "nota": "Mientras se graba, el volumen del micrófono (medido en el teléfono, no se guarda ni se envía) disipa la niebla, aviva la luz y agranda los anillos; al callar vuelve lentamente. Con movimiento reducido no se activa."
   },
   "RF-32": {
     "estado": "implementado",
@@ -660,12 +684,19 @@
     "nota": "«Tu cielo de la semana» con los últimos 7 días (sin rachas ni días perdidos) y el patrón descriptivo debajo."
   },
   "RF-44": {
-    "estado": "pendiente",
-    "codigo": [],
-    "pruebas": [],
+    "estado": "implementado",
+    "codigo": [
+      "src/mundo/fondo.js::export function svgDeFondo",
+      "src/mundo/fondo.js::export async function guardarComoFondo",
+      "src/mundo/BotonFondo.jsx::export default function BotonFondo"
+    ],
+    "pruebas": [
+      "pruebas/fondo.test.js",
+      "e2e/paisaje.spec.js"
+    ],
     "pantallas": [],
     "captura": null,
-    "nota": "No está en esta entrega."
+    "nota": "«Poner como fondo del día» exporta el paisaje a PNG del tamaño del celular y lo comparte o descarga, solo si la persona lo pide. Sin texto del diario."
   },
   "RF-45": {
     "estado": "implementado",
@@ -808,7 +839,7 @@
   "RNF-11": {
     "estado": "implementado",
     "codigo": [
-      "src/voz/stt.js::export function crearGrabacion"
+      "src/voz/index.js::export const crearGrabacion = (opciones) =>"
     ],
     "pruebas": [],
     "pantallas": [
@@ -895,22 +926,36 @@
     "nota": "El relato no puede cerrar su etiqueta, el prompt se arma en el servidor (el navegador no puede mandar uno propio) y la salida se contiene: emociones fuera de la lista, trampas inventadas y diagnósticos se descartan."
   },
   "RNF-17": {
-    "estado": "pendiente",
-    "codigo": [],
-    "pruebas": [],
+    "estado": "implementado",
+    "codigo": [
+      "src/mundo/rendimiento.js::export function crearDecisorFPS",
+      "src/mundo/liviano.js::export function useModoLiviano",
+      "src/datos/perfil.js::export function registrarPaisajeLiviano",
+      "src/estilos/mundo.css::[data-paisaje='liviano'] .mundo [filter] { filter: none; }"
+    ],
+    "pruebas": [
+      "pruebas/rendimiento.test.js",
+      "e2e/paisaje.spec.js"
+    ],
     "pantallas": [
       "S57"
     ],
     "captura": null,
-    "nota": "No hay modo liviano automático."
+    "nota": "Mide los FPS reales; si quedan bajo 30 durante 3 s pasa solo a modo liviano (sin animaciones ni desenfoques, menos gotas). Se recuerda y queda anotado en «Lo que sabe de ti»."
   },
   "RNF-18": {
-    "estado": "pendiente",
-    "codigo": [],
-    "pruebas": [],
+    "estado": "implementado",
+    "codigo": [
+      "vite.config.js::injectRegister: 'script-defer'",
+      "src/App.jsx::lazy("
+    ],
+    "pruebas": [
+      "docs/mediciones/lighthouse-local.json",
+      "e2e/pwa.spec.js"
+    ],
     "pantallas": [],
     "captura": null,
-    "nota": "Falta medir LCP e INP en la URL publicada."
+    "nota": "Lighthouse móvil sobre la build de producción: LCP 0,8 s, TBT 10 ms (indicador de INP en laboratorio), CLS 0; rendimiento 100. Se repite sobre la URL publicada."
   },
   "RNF-19": {
     "estado": "implementado",
