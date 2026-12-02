@@ -180,7 +180,7 @@ export function Emociones({ cabecera, capas, clima, neutral, predecible, propues
 
 // 10 · Reflexión de la IA y guardado · 11 · Oferta del Refugio · tarjetas justo a tiempo (T1 y T2)
 export function Guardado({ cabecera, capas, clima, climaVista, emociones, reflexion, oferta, tarjeta, preferencias,
-  onEscuchar, onMasCorto, onRespiro, onAhoraNo, onListo, onTarjeta }) {
+  onEscuchar, onMasCorto, onRespiro, onAhoraNo, onListo, onCierre, onTarjeta }) {
   const pregunta = oferta && !reflexion
   return (
     <>
@@ -218,6 +218,8 @@ export function Guardado({ cabecera, capas, clima, climaVista, emociones, reflex
         {tarjeta === 'accesibilidad' && <TarjetaAjustes preferencias={preferencias} onCambio={onTarjeta.cambiar} onMas={onTarjeta.mas} onCerrar={onTarjeta.cerrar} />}
         {tarjeta === 'instalar' && <TarjetaInstalar onAgregar={onTarjeta.instalar} onCerrar={onTarjeta.cerrar} />}
         <Boton tipo={oferta ? 'linea' : 'solido'} onClick={onListo} className="guardado__fin">Hasta mañana</Boton>
+        {/* RF-30: el ritual de cierre es opcional; «Hasta mañana» sigue cerrando directo */}
+        {onCierre && <Boton tipo="texto" icono="moon" onClick={onCierre}>Terminar por hoy</Boton>}
       </Suelo>
     </>
   )
