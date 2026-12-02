@@ -14,16 +14,20 @@
     "nota": "Cielo, luz, nubes, viento, lluvia y niebla como capas SVG; la pantalla de inicio no usa formularios para el clima."
   },
   "RF-02": {
-    "estado": "parcial",
+    "estado": "implementado",
     "codigo": [
+      "src/mundo/dibujo.js::export function formasDelCielo(",
+      "src/mundo/Mundo.jsx::svg += formasDelCielo({ hy, cielo, visible, sol: brillo ?? [300, 170] })",
       "src/datos/climas.js::export const CIELO"
     ],
-    "pruebas": [],
+    "pruebas": [
+      "e2e/no-cromatico.spec.js"
+    ],
     "pantallas": [
       "S06"
     ],
     "captura": "v3/03-inicio.png",
-    "nota": "Los climas se distinguen por densidad de nubes, lluvia y viento; falta la prueba en escala de grises."
+    "nota": "Cada clima se dibuja con formas: sol con rayos, de 1 a 6 nubes, viento, lluvia vertical o en diagonal con rayo, y bandas de niebla. La prueba pasa cada paisaje a escala de grises y exige diferencia entre cada par."
   },
   "RF-03": {
     "estado": "implementado",
@@ -534,17 +538,21 @@
     "nota": "Una pregunta por pantalla y reflexiones de 80 palabras como máximo."
   },
   "RF-34": {
-    "estado": "parcial",
+    "estado": "implementado",
     "codigo": [
-      "src/datos/climas.js::export function climaEfectivo",
-      "src/pantallas/Checkin.jsx::Modo neutral"
+      "src/pantallas/Minimo.jsx::export default function GuardadoMinimo(",
+      "src/App.jsx::onNoProfundizar={() => guardar({ minimo: true })}",
+      "src/datos/climas.js::export function climaEfectivo"
     ],
-    "pruebas": [],
+    "pruebas": [
+      "e2e/no-profundizar.spec.js",
+      "e2e/accesibilidad.spec.js"
+    ],
     "pantallas": [
       "S49"
     ],
     "captura": "neutral.png",
-    "nota": "La tormenta se ve como cielo neutro y sin sonidos intensos; falta el botón «No quiero profundizar» (S28)."
+    "nota": "«No quiero profundizar» guarda el clima y el relato sin emociones de la IA, sin reflexión, trampa ni oferta de respiro, con cielo neutro en la pantalla final."
   },
   "RF-35": {
     "estado": "parcial",
@@ -801,18 +809,25 @@
     "nota": "Sin destellos; en movimiento reducido no hay animaciones y las transiciones duran 0 ms."
   },
   "RNF-08": {
-    "estado": "parcial",
+    "estado": "implementado",
     "codigo": [
+      "src/componentes/Subtitulo.jsx::export default function Subtitulo()",
+      "src/voz/index.js::if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENTO_DECIR, { detail: texto }))",
       "src/componentes/Ui.jsx::export function Aviso"
     ],
-    "pruebas": [],
+    "pruebas": [
+      "e2e/avisos.spec.js"
+    ],
     "pantallas": [],
     "captura": null,
-    "nota": "Cada aviso sonoro o vibrado tiene texto, pero no se midió el tiempo."
+    "nota": "Lo que la app dice en voz alta aparece como subtítulo si no está ya en pantalla. Medido en 8 casos (micrófono bloqueado, pistas, reflexión, Ayuda ya, exportar, eliminar datos, respiro): texto visible en menos de 1 s."
   },
   "RNF-09": {
-    "estado": "parcial",
-    "codigo": [],
+    "estado": "implementado",
+    "codigo": [
+      "e2e/accesibilidad.spec.js::test.describe('zoom al 200 % (ventana de 1280 × 800)', () => {",
+      "src/estilos/sistema.css::max-width: 100%"
+    ],
     "pruebas": [
       "e2e/accesibilidad.spec.js"
     ],
@@ -820,12 +835,14 @@
       "S52"
     ],
     "captura": null,
-    "nota": "Sin scroll horizontal a 320 px en 14 pantallas; falta probar zoom al 200 %."
+    "nota": "Además de 320 px, recorre las pantallas con zoom al 200 % (640 × 400 px CSS): sin scroll horizontal, sin textos ni controles cortados y controles de 44 px o más."
   },
   "RNF-10": {
-    "estado": "parcial",
+    "estado": "implementado",
     "codigo": [
-      "src/datos/accesibilidad.js::export function limitarPalabras"
+      "src/datos/accesibilidad.js::export function textoPredecible(",
+      "src/datos/accesibilidad.js::export function limitarPalabras",
+      "src/App.jsx::const reflexionVista = propuesta?.reflexion ? (predecible ? textoPredecible(propuesta.reflexion) : propuesta.reflexion) : null"
     ],
     "pruebas": [
       "pruebas/accesibilidad.test.js"
@@ -834,7 +851,7 @@
       "S47"
     ],
     "captura": "predecible.png",
-    "nota": "Límite de 80 palabras; falta el de 15 palabras por oración."
+    "nota": "En modo predecible, la reflexión tiene oraciones de 15 palabras como máximo y 80 en total, sin perder palabras."
   },
   "RNF-11": {
     "estado": "implementado",
@@ -849,14 +866,20 @@
     "nota": "La app nunca guarda audio: usa Web Speech API y solo conserva el texto confirmado."
   },
   "RNF-12": {
-    "estado": "parcial",
+    "estado": "implementado",
     "codigo": [
-      "src/llm/index.js::console.warn"
+      "src/llm/index.js::export function fallaSinDatos(err)",
+      "server/reflexion.mjs::console.warn('reflexion:', falla)"
     ],
-    "pruebas": [],
+    "pruebas": [
+      "pruebas/logs.test.js",
+      "e2e/canario.spec.js",
+      "e2e/ia-remota.spec.js",
+      "e2e/canario.js"
+    ],
     "pantallas": [],
     "captura": null,
-    "nota": "No se registra el relato del usuario, pero falta un escáner de logs."
+    "nota": "Escáner con canarios: un relato con un texto único recorre check-in, sala e historial y solo queda en el diario local; no aparece en consola, red (salvo POST /api/reflexion con permiso de IA en internet), WebSocket ni otro almacenamiento."
   },
   "RNF-13": {
     "estado": "implementado",
@@ -1110,16 +1133,21 @@
     "nota": "Corpus de 14 frases locales (palteado, asado, piña, roche, reventado, bajoneado, bacán, chévere, tranqui…) reconocidas también sin IA."
   },
   "RNF-30": {
-    "estado": "parcial",
+    "estado": "implementado",
     "codigo": [
+      "src/datos/demo.js::export function restablecerDemo()",
+      "src/pantallas/Demo.jsx::export function RestablecerDemo(",
       "src/App.jsx::async function abrirHistorial"
     ],
-    "pruebas": [],
+    "pruebas": [
+      "e2e/demo.spec.js",
+      "pruebas/demo.test.js"
+    ],
     "pantallas": [
       "S58"
     ],
     "captura": "v3/26-historial.png",
-    "nota": "La demo carga al instante; no se puede restablecer."
+    "nota": "La demo carga en menos de 2 s; se puede cambiar el clima de un día de ejemplo y «Restablecer la demo» (con confirmación) vuelve a los 30 días originales sin tocar el diario."
   },
   "RNF-31": {
     "estado": "implementado",
