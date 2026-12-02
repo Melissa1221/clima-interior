@@ -5,10 +5,11 @@
 import { spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { chromium } from '@playwright/test'
+import { fileURLToPath } from 'node:url'
 
 const PUERTO = Number(process.env.PUERTO ?? 5182)
 const BASE = `http://localhost:${PUERTO}/`
-const SALIDA = new URL('../docs/capturas/v3/', import.meta.url).pathname
+const SALIDA = fileURLToPath(new URL('../docs/capturas/v3/', import.meta.url))
 mkdirSync(SALIDA, { recursive: true })
 
 const hoy = new Date()
@@ -41,7 +42,7 @@ const DICTADO = () => {
   window.webkitSpeechRecognition = SR
 }
 
-const servidor = spawn('npx', ['vite', '--port', String(PUERTO), '--strictPort'], { stdio: 'ignore', env: { ...process.env, VITE_LLM_PROVIDER: 'mock' } })
+const servidor = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--port', String(PUERTO), '--strictPort'], { stdio: 'ignore', env: { ...process.env, VITE_LLM_PROVIDER: 'mock' } })
 const esperar = async () => { for (let i = 0; i < 80; i++) { try { if ((await fetch(BASE)).ok) return } catch { /* aún no arranca */ } await new Promise((r) => setTimeout(r, 250)) } throw new Error('Vite no arrancó') }
 
 const navegador = await chromium.launch()
