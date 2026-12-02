@@ -103,6 +103,11 @@
 .relato__acciones { padding: 0 8px; }
 .relato__acciones .b-solido { width: 100%; }
 .aviso-linea { display: flex; gap: 8px; align-items: flex-start; font-size: var(--t-meta); color: var(--peligro); }
+/* RF-07: el dictado salió dudoso. Aviso amable, no de error */
+.relato__aviso:empty { position: absolute; }  /* la región viva sigue en el árbol sin ocupar hueco */
+.aviso-suave { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--ground);
+  border: 1px solid var(--line); border-left: 4px solid var(--amancay); font-size: var(--t-label); line-height: 1.45; color: var(--ink); }
+.aviso-suave svg { flex: none; margin-top: 1px; }
 
 /* Pensando */
 .pensando { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding-bottom: 120px; }

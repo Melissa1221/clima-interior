@@ -231,3 +231,47 @@ test('sin dictado en el navegador (Firefox) no aparece el micrófono y «Escribi
   await expect(page.getByText('¿Cómo fue tu día?')).toBeVisible()
   await expect(page.getByRole('button', { name: /hablando/ })).toHaveCount(0)
 })
+
+test('dictado con poca confianza: aviso y revisión obligatoria antes de seguir (RF-07, HU-03 Esc. 2)', async ({ page }) => {
+  await page.evaluate(() => { window.__dictado = 'Hoy fue un día raro en la uni'; window.__confianza = 0.5 })
+  await page.getByRole('radio', { name: /Nublado/ }).click()
+  await hablar(page)
+  await page.getByRole('button', { name: 'Terminar' }).click()
+  const aviso = page.locator('#relato-aviso')
+  await expect(aviso).toHaveAttribute('role', 'status')
+  await expect(aviso).toHaveAttribute('aria-live', 'polite')
+  await expect(aviso).toContainText('No estoy segura de haberte entendido bien. Revisa el texto antes de seguir.')
+  const relato = page.getByRole('textbox', { name: /Lo que entendí/ })
+  await expect(relato).toHaveValue('Hoy fue un día raro en la uni')
+  // no se puede seguir con «Listo» sin revisar: el botón pide confirmar el texto
+  await expect(page.getByRole('button', { name: 'Listo' })).toHaveCount(0)
+  const confirmar = page.getByRole('button', { name: 'Está bien así' })
+  expect((await confirmar.boundingBox()).height).toBeGreaterThanOrEqual(44)
+  // corregir el texto también cuenta como revisarlo
+  await relato.fill('Hoy fue un día raro en la UNI')
+  await expect(aviso).toBeEmpty()
+  await page.getByRole('button', { name: 'Listo' }).click()
+  await expect(page.getByText('Toca las nubes que sientes tuyas')).toBeVisible()
+})
+
+test('dictado con poca confianza: «Está bien así» confirma sin editar y sigue (RF-07)', async ({ page }) => {
+  await page.evaluate(() => { window.__dictado = 'Hoy fue un día tranquilo'; window.__confianza = 0.6 })
+  await page.getByRole('radio', { name: /Soleado/ }).click()
+  await hablar(page)
+  await page.getByRole('button', { name: 'Terminar' }).click()
+  await page.getByRole('button', { name: 'Está bien así' }).click()
+  await expect(page.getByText('Toca las nubes que sientes tuyas')).toBeVisible()
+  await page.getByRole('button', { name: 'No sé, guardar igual' }).click()
+  expect((await leerPerfil(page)).registros[0].transcripcion).toBe('Hoy fue un día tranquilo')
+})
+
+test('dictado con buena confianza no pide revisión (RF-07)', async ({ page }) => {
+  await page.evaluate(() => { window.__dictado = 'Hoy fue un día tranquilo'; window.__confianza = 0.92 })
+  await page.getByRole('radio', { name: /Soleado/ }).click()
+  await hablar(page)
+  await page.getByRole('button', { name: 'Terminar' }).click()
+  await expect(page.getByRole('textbox', { name: /Lo que entendí/ })).toHaveValue('Hoy fue un día tranquilo')
+  await expect(page.getByText('No estoy segura de haberte entendido bien')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Listo' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Está bien así' })).toHaveCount(0)
+})

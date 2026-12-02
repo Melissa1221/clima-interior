@@ -1,6 +1,6 @@
 // Check-in: escuchar, escribir o corregir el relato, emociones, reflexión y guardado, trampa de pensamiento
 // y «Salir por hoy». Pantallas v3 refinada (02 Te escucho) y grupo A (07 a 11 y 15).
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Icono from '../componentes/Icono.jsx'
 import { Boton, Campo, Enlace, FilaAjuste } from '../componentes/Ui.jsx'
 import { Escena, Suelo } from '../componentes/Escena.jsx'
@@ -48,8 +48,20 @@ export function Escuchando({ cabecera, capas, clima, segundos, texto, pista, min
   )
 }
 
+// RF-07 · HU-03 Esc. 2: aviso cuando el dictado salió con poca confianza
+export const AVISO_REVISAR = 'No estoy segura de haberte entendido bien. Revisa el texto antes de seguir.'
+
 // 07 · Escribir el día / 08 · Corregir la transcripción
-export function Relato({ cabecera, capas, clima, climaVista, texto, onTexto, deVoz, duracion, estadoVoz, motivoVoz, errorMic, puedeHablar, onListo, onHablar }) {
+// revisar: el dictado salió dudoso (RF-07). Para seguir hay que corregir el texto o tocar «Está bien así».
+export function Relato({ cabecera, capas, clima, climaVista, texto, onTexto, deVoz, revisar = false, duracion, estadoVoz, motivoVoz, errorMic, puedeHablar,
+  onListo, onRevisado, onHablar }) {
+  // El aviso entra un instante después de montar la región viva, para que el lector de pantalla lo anuncie
+  const [aviso, setAviso] = useState(false)
+  useEffect(() => {
+    if (!revisar) return setAviso(false)
+    const t = setTimeout(() => setAviso(true), 80)
+    return () => clearTimeout(t)
+  }, [revisar])
   return (
     <Escena clima={climaVista} hy={560} suelo={700} flores="simples" brillo={[300, 150]} mar={false} capas={capas} cabecera={cabecera} className="escena--relato">
       <Garua estado={deVoz ? 'quieta' : 'flotando'} tam={112} className="relato__garua" />
@@ -63,14 +75,21 @@ export function Relato({ cabecera, capas, clima, climaVista, texto, onTexto, deV
             : <><Icono nombre="info" tam={16} />Tu cielo lo eliges después, con un toque.</>}</p>
         <h1 className="pregunta relato__titulo"><label id="relato-titulo" htmlFor="relato">{deVoz ? 'Lo que entendí' : '¿Cómo fue tu día?'}</label></h1>
         {deVoz && <p className="meta">Corrígelo si algo no es así, antes de que lo lea la IA.</p>}
+        <div id="relato-aviso" className="relato__aviso" role="status" aria-live="polite">
+          {revisar && aviso && <p className="aviso-suave"><Icono nombre="info" tam={18} />{AVISO_REVISAR}</p>}
+        </div>
         <textarea id="relato" className="area" value={texto} onChange={(e) => onTexto(e.target.value)} rows={5}
-          placeholder="Hoy tuve clase temprano y el tráfico me quitó energía…" />
+          aria-describedby={revisar ? 'relato-aviso' : undefined} placeholder="Hoy tuve clase temprano y el tráfico me quitó energía…" />
         {!deVoz && <p className="cap">Unas líneas bastan.</p>}
       </section>
       <div className="pila pila--centro relato__acciones">
-        <Boton disabled={!texto.trim()} onClick={onListo}>Listo</Boton>
+        {revisar
+          ? <Boton disabled={!texto.trim()} onClick={onRevisado}>Está bien así</Boton>
+          : <Boton disabled={!texto.trim()} onClick={onListo}>Listo</Boton>}
         {puedeHablar && <Boton tipo="texto" icono="mic" onClick={onHablar}>{texto.trim() ? (deVoz ? 'Seguir hablando' : 'Mejor lo cuento hablando') : 'Mejor lo cuento hablando'}</Boton>}
-        <p className="cap cap--centro"><Icono nombre="info" tam={16} />La IA lo leerá solo cuando toques «Listo».</p>
+        <p className="cap cap--centro"><Icono nombre="info" tam={16} />{revisar
+          ? 'La IA lo leerá solo cuando confirmes el texto.'
+          : 'La IA lo leerá solo cuando toques «Listo».'}</p>
       </div>
     </Escena>
   )
