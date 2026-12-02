@@ -40,8 +40,19 @@ const palabras = (t) => new Set(t.toLowerCase().normalize('NFD').replace(/[̀-ͯ
 // La frase que más dice: la que retoma palabras del relato y no es de cortesía. Empate: la primera.
 export function fraseMasSignificativa(reflexion, relato = '') {
   const frases = reflexion.match(/[^.?!]+[.?!]+/g)?.map((f) => f.trim()) ?? [reflexion]
-  if (frases.length < 2) return reflexion
+  if (frases.length < 2) return clausulaFinal(reflexion)
   const delRelato = palabras(relato)
   const puntaje = (f) => [...palabras(f)].filter((p) => delRelato.has(p)).length * 3 - (GENERICAS.test(f) ? 4 : 0) + f.length / 100
   return frases.reduce((mejor, f) => (puntaje(f) > puntaje(mejor) ? f : mejor), frases[0])
+}
+
+// Una sola frase larga: «Más corto» se queda con su última cláusula (la idea principal en «aunque…, X»), si tiene
+// al menos 4 palabras. Así el botón siempre acorta algo visible y no parece roto.
+function clausulaFinal(frase) {
+  const t = frase.trim()
+  if (t.split(/\s+/).length < 10) return frase
+  const partes = t.replace(/[.?!]+$/, '').split(/[,;:]\s*/).map((p) => p.trim()).filter(Boolean)
+  const ultima = partes.at(-1)
+  if (partes.length < 2 || ultima.split(/\s+/).length < 4) return frase
+  return ultima.charAt(0).toUpperCase() + ultima.slice(1) + '.'
 }

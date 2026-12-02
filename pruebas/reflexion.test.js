@@ -34,3 +34,17 @@ describe('«Más corto» conserva la frase que más dice (M11)', () => {
     expect(fraseMasSignificativa('Uno. Dos.')).toBe('Uno.')
   })
 })
+
+describe('«Más corto» con una sola frase larga', () => {
+  it('se queda con la última cláusula', () => {
+    expect(fraseMasSignificativa('Qué bueno que a pesar de la molestia con la PC4, al final todo resultó bacán.', 'palteada por la pc4'))
+      .toBe('Al final todo resultó bacán.')
+  })
+  it('una frase corta no se toca', () => {
+    expect(fraseMasSignificativa('Hoy hubo calma.', '')).toBe('Hoy hubo calma.')
+  })
+  it('sin una cláusula con sentido, deja la frase', () => {
+    const f = 'Sientes que a pesar de todo el estrés de la semana, todo resultó bien.'
+    expect(fraseMasSignificativa(f, '')).toBe(f)
+  })
+})
