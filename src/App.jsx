@@ -23,6 +23,7 @@ import Inicio from './pantallas/Inicio.jsx'
 import { Despedida, ElegirCielo, Emociones, Escuchando, Guardado, Pensando, PredecibleComo, Relato, Trampa } from './pantallas/Checkin.jsx'
 import { CuidadoDatos, HojaAa, HojaIA, HojaMicrofono } from './pantallas/Hojas.jsx'
 import Crisis from './pantallas/Crisis.jsx'
+import GuardadoMinimo from './pantallas/Minimo.jsx'
 
 // Rendimiento: las pantallas que no son del check-in se cargan al abrirlas (el primer pintado no las espera)
 const parte = (cargar, nombre) => lazy(() => cargar().then((m) => ({ default: m[nombre] })))
@@ -63,6 +64,7 @@ const TITULO_DOC = {
   'predecible-como': '¿Cómo quieres contarlo?', refugio: 'Un respiro', semana: 'Historial', detalle: 'Detalle del día', sala: 'Sala',
   perfil: 'Perfil', 'perfil-sabe': 'Lo que sabe de ti', privacidad: 'Privacidad', accesibilidad: 'Accesibilidad', exportar: 'Mis datos',
   eliminar: 'Eliminar mis datos',
+  minimo: 'Día guardado',
 }
 
 // Ayuda contextual (RF-24): qué hacer en cada pantalla, sin salir del flujo
@@ -103,6 +105,7 @@ const AYUDA = {
     'Es una sugerencia automática, no un diagnóstico. El texto no se guarda; si dices «Sí, puede ser», se anota solo el tipo de trampa.'],
   'refugio:despues': ['Si quieres, elige cómo estabas y cómo quedaste. Se guarda solo el clima de antes y de después, nunca lo que dijiste.'],
   'refugio:resumen': ['En Historial, «Lo que te ayudó» junta tus respiros, sin rachas ni metas.'],
+  minimo: ['Tu día se guardó con lo mínimo: tu clima y lo que contaste. Hoy no hay más preguntas.'],
 }
 
 // Reintenta hasta 4 s: las pantallas cargadas a demanda tardan en montar su h1, y mientras tanto
@@ -225,6 +228,7 @@ export default function App() {
   const abrirAyuda = (titulo, parrafos) => setAyuda({ titulo, parrafos })
   const ayudaDePantalla = () => (pantalla === 'refugio' ? AYUDA[`refugio:${pasoRefugio}`] : AYUDA[pantalla]) ?? AYUDA.general
 
+  // extra.minimo: «No quiero profundizar» (RF-34): registro mínimo, sin emociones de la IA y sin más preguntas
   function guardar(extra = {}) {
     const ahora = new Date()
     const registro = {
@@ -232,13 +236,13 @@ export default function App() {
       hora: ahora.toTimeString().slice(0, 5),
       clima,
       emocion_declarada: extra.emociones?.length ? extra.emociones : null,
-      emocion_inferida: propuesta?.emociones.map((e) => e.nombre) ?? null,
+      emocion_inferida: extra.minimo ? null : propuesta?.emociones.map((e) => e.nombre) ?? null,
       transcripcion: texto || null,
     }
     const segundos = inicioCheckin.current ? Math.round((Date.now() - inicioCheckin.current) / 1000) : undefined
     // Tarjetas justo a tiempo, una sola vez: T1 tras el primer día guardado, T2 tras el segundo
     const n = perfil.registros.length + 1
-    const t = !perfil.avisos.accesibilidad ? 'accesibilidad' : n >= 2 && !perfil.avisos.instalar && instalacion ? 'instalar' : null
+    const t = extra.minimo ? null : !perfil.avisos.accesibilidad ? 'accesibilidad' : n >= 2 && !perfil.avisos.instalar && instalacion ? 'instalar' : null
     setTarjeta(t)
     setOfertaVista(false)
     setPerfil((p) => {
@@ -246,6 +250,7 @@ export default function App() {
       return t ? guardarAjustes(nuevo, 'avisos', { [t]: true }) : nuevo
     })
     setGuardadoHoy(true)
+    if (extra.minimo) { consulta.current++; setTrampa(null); setPropuesta(null); return ir('minimo') }
     // El día ya quedó guardado; la trampa se pregunta después, sin bloquear nada
     ir(trampa && texto && !hayRiesgo(texto) ? 'trampa' : 'guardado')
   }
@@ -473,7 +478,7 @@ export default function App() {
     let alTocar = () => setHoja('aa')
     if (izquierda === 'cerrar') { etiqueta = 'Salir por hoy'; alTocar = salirPorHoy }
     if (izquierda === 'volver') alTocar = () => ir(PADRE[pantalla] ?? (completo ? 'inicio' : 'bienvenida'))
-    if (pantalla === 'guardado' || pantalla === 'despedida') { izquierda = 'cerrar'; etiqueta = 'Volver al inicio'; alTocar = reiniciar }
+    if (pantalla === 'guardado' || pantalla === 'minimo' || pantalla === 'despedida') { izquierda = 'cerrar'; etiqueta = 'Volver al inicio'; alTocar = reiniciar }
     return (
       <Cabecera izquierda={opciones.izquierda ?? izquierda} etiquetaIzquierda={opciones.etiquetaIzquierda ?? etiqueta}
         onIzquierda={opciones.onIzquierda ?? alTocar} titulo={opciones.titulo ?? TITULO[pantalla]} esTitulo={opciones.esTitulo ?? Boolean(TITULO[pantalla])}
@@ -522,7 +527,7 @@ export default function App() {
         {pantalla === 'emociones' && propuesta && (
           <Emociones cabecera={cab} capas={capas} clima={climaVista} neutral={climaVista !== clima} predecible={predecible} propuesta={{ ...propuesta, reflexion: reflexionVista }}
             elegidas={elegidas} onAlternar={(n) => setElegidas((l) => l.includes(n) ? l.filter((x) => x !== n) : [...l, n])}
-            onGuardar={(e) => guardar({ emociones: e })} onRiesgo={() => abrirCrisis('detector')} />
+            onGuardar={(e) => guardar({ emociones: e })} onNoProfundizar={() => guardar({ minimo: true })} onRiesgo={() => abrirCrisis('detector')} />
         )}
         {pantalla === 'trampa' && trampa && (
           <Trampa cabecera={cab} capas={capas} clima={climaVista} trampa={trampa} respondioSi={trampaSi}
@@ -538,6 +543,7 @@ export default function App() {
             onAhoraNo={() => { setOfertaVista(true); setPerfil((p) => saltarOfertaRefugio(p, hoy)) }} onListo={reiniciar}
             onTarjeta={{ cambiar: cambiarPreferencias, mas: () => { setTarjeta(null); ir('accesibilidad') }, cerrar: () => setTarjeta(null), instalar }} />
         )}
+        {pantalla === 'minimo' && <GuardadoMinimo cabecera={cab} capas={capas} onListo={reiniciar} />}
         {pantalla === 'despedida' && <Despedida cabecera={cab} capas={capas} guardadoHoy={Boolean(climaHoy)} onVolver={reiniciar} />}
 
         {pantalla === 'refugio' && (

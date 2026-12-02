@@ -146,7 +146,7 @@ function Nube({ nombre, tuya, on, onAlternar }) {
   )
 }
 
-export function Emociones({ cabecera, capas, clima, neutral, predecible, propuesta, elegidas, onAlternar, onGuardar, onRiesgo }) {
+export function Emociones({ cabecera, capas, clima, neutral, predecible, propuesta, elegidas, onAlternar, onGuardar, onNoProfundizar, onRiesgo }) {
   const [propias, setPropias] = useState([])
   const [escribiendo, setEscribiendo] = useState(false)
   const [palabra, setPalabra] = useState('')
@@ -191,6 +191,8 @@ export function Emociones({ cabecera, capas, clima, neutral, predecible, propues
         <div className="pila pila--centro">
           <Boton disabled={!elegidas.length} onClick={() => onGuardar(elegidas)}>Seguir</Boton>
           <Boton tipo="texto" onClick={() => onGuardar([])}>No sé, guardar igual</Boton>
+          {/* RF-34 · S28: guarda lo mínimo, sin reflexión ni más preguntas */}
+          {onNoProfundizar && <Boton tipo="texto" onClick={onNoProfundizar}>No quiero profundizar</Boton>}
         </div>
       </Suelo>
     </>
