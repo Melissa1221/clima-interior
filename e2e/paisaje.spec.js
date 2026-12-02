@@ -58,3 +58,42 @@ test.describe('el paisaje me escucha (RF-31, HU-01 Esc. 2)', () => {
     expect(await page.evaluate(() => window.__gananciaMic)).toBeUndefined() // ni siquiera abre el micrófono para esto
   })
 })
+
+test.describe('celular lento (RNF-17, HU-01 Esc. 3)', () => {
+  test('si el paisaje cae bajo 30 FPS durante 3 s, la app pasa sola al modo liviano sin interrumpir', async ({ page }) => {
+    // Un teléfono lento: cada cuadro tarda ~60 ms (unos 16 FPS)
+    await page.addInitScript(() => {
+      window.requestAnimationFrame = (fn) => setTimeout(() => fn(performance.now()), 60)
+      window.cancelAnimationFrame = (id) => clearTimeout(id)
+    })
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveAttribute('data-paisaje', 'completo')
+    await page.getByRole('radio', { name: /Lluvia/ }).click() // el uso sigue mientras se mide
+    await expect(page.locator('html')).toHaveAttribute('data-paisaje', 'liviano', { timeout: 8000 })
+    // sin animaciones ni desenfoque, y la mitad de las gotas
+    const garua = page.locator('.escena__garua').first()
+    expect(await garua.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
+    expect(await page.locator('.mundo [filter]').first().evaluate((el) => getComputedStyle(el).filter)).toBe('none')
+    // no interrumpe: el clima elegido sigue y no aparece ningún diálogo
+    await expect(page.getByRole('radio', { name: /Lluvia/ })).toBeChecked()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    // y queda anotado por qué, en «Lo que sabe de ti»
+    const perfil = await page.evaluate(() => JSON.parse(localStorage.getItem('clima-interior:perfil')))
+    expect(perfil.aprendido.paisajeLiviano).toBe(true)
+    expect(perfil.cambios.at(-1).fuente).toMatch(/cuadros por segundo/)
+  })
+
+  test('el modo liviano se recuerda al volver a abrir la app', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('clima-interior:perfil', JSON.stringify({
+        primerUso: { completo: true, edad: 'adulto' }, preferencias: { tema: 'claro' }, aprendido: { paisajeLiviano: true },
+      }))
+    })
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveAttribute('data-paisaje', 'liviano')
+    await page.getByRole('radio', { name: /Lluvia/ }).click()
+    const gotas = page.locator('.mundo__lluvia path')
+    const visibles = await gotas.evaluateAll((g) => g.filter((el) => getComputedStyle(el).display !== 'none').length)
+    expect(visibles).toBeLessThan(await gotas.count())
+  })
+})
