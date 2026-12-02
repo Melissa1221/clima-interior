@@ -3,6 +3,7 @@ import { proponerEmociones, proveedorActivo, proveedorSegunPermiso } from './llm
 import { crearGrabacion, decir, sttDisponible, transcripcionLocalDisponible } from './voz/index.js'
 import { combinarConfianza, necesitaRevision } from './voz/confianza.js'
 import { useLectura } from './voz/Subtitulo.jsx'
+import { usePaisajeQueEscucha } from './mundo/escucha.js'
 import {
   leerPerfil, guardarRegistro, guardarAjustes, guardarPreferencias, alternarCapa, borrarTodo, registrarFalloMic, pedirMasCorto,
   personalizarPropuesta, contextoParaLLM, notaDeRitmo, empiezaEscribiendo, cambiarCategoria, restablecer,
@@ -172,6 +173,9 @@ export default function App() {
     html.dataset.tema = tema
     html.dataset.movimiento = preferencias.movimientoReducido ? 'reducido' : 'normal'
   }, [preferencias.tamanoTexto, preferencias.movimientoReducido, tema])
+
+  // RF-31: mientras grabas, el paisaje reacciona al volumen de tu voz (nunca con movimiento reducido)
+  usePaisajeQueEscucha(grabando && pantalla === 'contar' && !preferencias.movimientoReducido && !sistemaPideMenosMovimiento())
 
   // Pista a los 12 s de silencio: en texto, en voz y con vibración (S10, RF-35)
   useEffect(() => {

@@ -39,3 +39,9 @@
 .anillo--2 { width: 262px; height: 262px; opacity: .6; animation-delay: .2s; }
 .anillo--3 { width: 300px; height: 300px; opacity: .32; animation-delay: .4s; }
 @keyframes anillo-voz { 50% { transform: translate(-50%, -50%) scale(1.04); } }
+
+/* RF-31 · El paisaje que escucha: mientras grabas, --voz (0 a 1, del micrófono) disipa la niebla, aviva la luz
+   y agranda los anillos. Solo existe si el movimiento no está reducido (lo decide usePaisajeQueEscucha). */
+[data-voz='activa'] .escena--escucha .mundo__niebla { opacity: calc(1 - .85 * var(--voz, 0)); }
+[data-voz='activa'] .escena--escucha .mundo__luz { opacity: calc(.75 + .25 * var(--voz, 0)); }
+[data-voz='activa'] .escena--escucha .anillos { scale: calc(1 + .14 * var(--voz, 0)); }

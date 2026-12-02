@@ -79,9 +79,9 @@ export const gotasDeLluvia = (hasta = 640) => LLUVIA.filter(([, y]) => y < hasta
 // Las lomas (screens.lomas). p = prefijo de ids, para poder tener varios mundos en una misma pantalla.
 export function lomas({ hy = 350, cielo = 'nublado', brillo = [300, 170], mar = true, niebla = true, extra = '', H = 812, p = 'm' } = {}) {
   const s = CIELOS[cielo] ?? CIELOS.nublado
-  const g = brillo ? `<circle cx="${brillo[0]}" cy="${brillo[1]}" r="190" fill="url(#${p}sun)"/>` : ''
+  const g = brillo ? `<circle class="mundo__luz" cx="${brillo[0]}" cy="${brillo[1]}" r="190" fill="url(#${p}sun)"/>` : ''
   const seael = mar ? `<path d="M0 ${hy - 3} C60 ${hy - 4} 140 ${hy - 4} 200 ${hy - 2} C150 ${hy + 3} 90 ${hy + 6} 0 ${hy + 8}Z" fill="#BFD0D8"/><path d="M14 ${hy + 1} h26 M62 ${hy + 2} h18" stroke="#E6EEF0" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>` : ''
-  const fogel = niebla ? `<ellipse cx="70" cy="${hy - 110}" rx="150" ry="20" fill="#fff" opacity=".5" filter="url(#${p}fog)"/><ellipse cx="330" cy="${hy - 190}" rx="130" ry="16" fill="#fff" opacity=".4" filter="url(#${p}fog)"/>` : ''
+  const fogel = niebla ? `<g class="mundo__niebla"><ellipse cx="70" cy="${hy - 110}" rx="150" ry="20" fill="#fff" opacity=".5" filter="url(#${p}fog)"/><ellipse cx="330" cy="${hy - 190}" rx="130" ry="16" fill="#fff" opacity=".4" filter="url(#${p}fog)"/></g>` : ''
   return `<defs>
 <linearGradient id="${p}sky" x1="0" y1="0" x2="0" y2="${hy + 20}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${s[0]}"/><stop offset=".45" stop-color="${s[1]}"/><stop offset=".85" stop-color="${s[2]}"/><stop offset="1" stop-color="${s[3]}"/></linearGradient>
 <radialGradient id="${p}sun"><stop offset="0" stop-color="#FFF4D8" stop-opacity=".85"/><stop offset="1" stop-color="#FFF4D8" stop-opacity="0"/></radialGradient>
