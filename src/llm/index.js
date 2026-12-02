@@ -2,6 +2,7 @@ import { validarRespuesta, RESPALDO_LOCAL, EMOCIONES_VALIDAS } from './contrato.
 import * as proveedores from './proveedores.js'
 import { emocionesPorReglas, esLocal, reflexionPorReglas, urlOllama } from './proveedores.js'
 import { detectarTrampas, estaEnElRelato, TIPOS_TRAMPA } from '../datos/trampas.js'
+import { motivoDiagnostico } from './filtro.js'
 
 // RNF-19 pide ≤10 s en p95; se deja margen para que Gemini pruebe dos modelos
 const TIEMPO_MAX_MS = 14000
@@ -54,7 +55,15 @@ export async function proponerEmociones(texto, { proveedor = proveedorActivo(), 
     const normal = normalizar(r, texto)
     if (validarRespuesta(normal) && normal.reflexion) {
       // Un modelo que no conoce el campo `trampas` no lo manda: se usa el detector por reglas
-      return { ...normal, trampas: normal.trampas ?? detectarTrampas(texto), proveedor: proveedor.nombre }
+      const trampas = normal.trampas ?? detectarTrampas(texto)
+      // RF-16: una reflexión que diagnostica no llega a la persona; se reemplaza por la de reglas
+      const motivo = motivoDiagnostico(normal.reflexion)
+      if (motivo) {
+        console.warn(`LLM ${proveedor.nombre}: reflexión diagnóstica filtrada (${motivo})`)
+        const reflexion = reflexionPorReglas(normal.emociones.length ? normal.emociones : emocionesPorReglas(texto), { ...contexto, texto })
+        return { ...normal, reflexion, trampas, filtrada: true, proveedor: proveedor.nombre }
+      }
+      return { ...normal, trampas, proveedor: proveedor.nombre }
     }
     console.warn(`LLM ${proveedor.nombre}: respuesta fuera del esquema`, r)
   } catch (err) {
