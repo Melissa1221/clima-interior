@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { proponerEmociones, proveedorActivo, proveedorSegunPermiso } from './llm/index.js'
 import { crearGrabacion, decir, sttDisponible, transcripcionLocalDisponible } from './voz/stt.js'
+import { combinarConfianza, necesitaRevision } from './voz/confianza.js'
 import {
   leerPerfil, guardarRegistro, guardarAjustes, guardarPreferencias, alternarCapa, borrarTodo, registrarFalloMic, pedirMasCorto,
   personalizarPropuesta, contextoParaLLM, notaDeRitmo, empiezaEscribiendo, cambiarCategoria, restablecer,
@@ -126,6 +127,8 @@ export default function App() {
   const [clima, setClima] = useState(null)
   const [texto, setTexto] = useState('')
   const [deVoz, setDeVoz] = useState(false)
+  const [confianza, setConfianza] = useState(null) // RF-07: confianza media del dictado (null = no se sabe)
+  const [revisado, setRevisado] = useState(false)
   const [grabando, setGrabando] = useState(false)
   const [segundos, setSegundos] = useState(0)
   const [propuesta, setPropuesta] = useState(null)
@@ -255,9 +258,12 @@ export default function App() {
     setPantalla('contar')
     setErrorMic(null)
     const previo = texto.trim() // volver a grabar agrega al texto, no lo borra
+    const confPrevia = previo ? confianza : null
+    setRevisado(false)
     rec.current = crearGrabacion({
       local: !priv.transcribirEnInternet,
-      alTexto: (t) => {
+      alTexto: (t, c) => {
+        setConfianza(combinarConfianza(confPrevia, c))
         const { orden: cual, texto: limpio } = preferencias.comandosVoz ? detectarOrden(t) : { orden: null, texto: t }
         setTexto(previo ? `${previo} ${limpio}`.trim() : limpio)
         if (limpio.trim()) setDeVoz(true) // solo cuenta como «grabado» si de verdad llegó texto dictado
@@ -438,7 +444,7 @@ export default function App() {
     consulta.current++
     setErrorMic(null); setHoja(null)
     inicioCheckin.current = null
-    setTrampa(null); setTrampaSi(false); setDeVoz(false)
+    setTrampa(null); setTrampaSi(false); setDeVoz(false); setConfianza(null); setRevisado(false)
     setClima(null); setTexto(''); setPropuesta(null); setElegidas([])
     ir(completo ? 'inicio' : 'bienvenida')
   }
@@ -502,9 +508,10 @@ export default function App() {
             enInternet={privacidadEfectiva().transcribirEnInternet} onTerminar={terminarMic} onPausar={terminarMic} onEscribir={escribir} />
         )}
         {pantalla === 'contar' && !grabando && (
-          <Relato cabecera={cab} capas={capas} clima={clima} climaVista={climaVista} texto={texto} onTexto={setTexto} deVoz={deVoz && Boolean(texto)}
+          <Relato cabecera={cab} capas={capas} clima={clima} climaVista={climaVista} texto={texto} deVoz={deVoz && Boolean(texto)}
+            onTexto={(t) => { setTexto(t); setRevisado(true) }} revisar={deVoz && Boolean(texto) && necesitaRevision(confianza) && !revisado}
             duracion={segundos} estadoVoz={estadoVoz()} motivoVoz={deVoz ? MOTIVOS_DICTADO[estadoVoz()] : null} errorMic={errorMic}
-            puedeHablar={estadoVoz() !== 'sin-navegador' && !errorMic} onListo={() => listo()} onHablar={contar} />
+            puedeHablar={estadoVoz() !== 'sin-navegador' && !errorMic} onListo={() => listo()} onRevisado={() => { setRevisado(true); listo() }} onHablar={contar} />
         )}
         {pantalla === 'predecible-como' && <PredecibleComo cabecera={cab} onHablar={sttDisponible() ? contar : undefined} onEscribir={escribir} onGuardar={() => guardar()} />}
         {pantalla === 'cielo' && <ElegirCielo cabecera={cab} capas={capas} onElegir={elegirCieloDespues} />}
