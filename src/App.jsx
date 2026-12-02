@@ -542,7 +542,7 @@ export default function App() {
           <Historial cabecera={completo ? cab : cabecera({ izquierda: 'volver', onIzquierda: () => ir('bienvenida'), etiquetaIzquierda: 'Volver' })}
             dias={demo ? treintaDias(demo) : treintaDias(perfil.registros, { terminaHoy: true })} demo={Boolean(demo)}
             registros={diasRegistrados(perfil.registros)} refugios={demo ? [] : perfil.refugios}
-            trampas={demo ? [] : trampasFrecuentes(perfil.trampasConfirmadas)}
+            trampas={demo ? [] : trampasFrecuentes(perfil.trampasConfirmadas)} neutral={preferencias.modoNeutral}
             onDia={(f) => { setDetalle(f); ir('detalle') }} onAlternarDemo={() => abrirHistorial(!demo)} />
         )}
         {pantalla === 'semana' && !demo && perfil.registros.length === 0 && (

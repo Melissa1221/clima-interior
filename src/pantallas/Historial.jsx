@@ -7,6 +7,7 @@ import { Escena, Suelo } from '../componentes/Escena.jsx'
 import { CLIMAS, DESCRIPCION } from '../datos/climas.js'
 import { TECNICAS, fraseResumen, resumenRefugios } from '../datos/refugio.js'
 import { TRAMPAS } from '../datos/trampas.js'
+import { MIN_DIAS_PATRON, cieloDeLaSemana, patrones, textoFaltan } from '../datos/patrones.js'
 import Garua, { POSE_DE_CLIMA } from '../mundo/Garua.jsx'
 
 const etiquetaDe = (id) => CLIMAS.find((c) => c.id === id)?.etiqueta ?? ''
@@ -72,6 +73,76 @@ export function TrampasFrecuentes({ trampas = [] }) {
   )
 }
 
+// Tu cielo de la semana (RF-43, HU-31): los últimos 7 días en fila. Sin registro = cielo despejado, sin rachas.
+// Con 3 días o más aparece un patrón que solo describe lo que se repitió.
+export function CieloSemana({ semana, neutral = false }) {
+  const { dias, registrados, faltan, patron } = cieloDeLaSemana(semana, { neutral })
+  return (
+    <section className="ayudo" aria-labelledby="semana-titulo">
+      <h2 id="semana-titulo" className="titulo-s">Tu cielo de la semana</h2>
+      <ol className="semana-cielo" aria-label="Últimos 7 días">
+        {dias.map(({ fecha, clima }) => {
+          const d = aFecha(fecha)
+          const nombre = fechaLarga(fecha)
+          return (
+            <li key={fecha} className={clima ? `dia dia--${clima} paisaje--${clima}` : 'dia dia--vacio'}>
+              <span className={`dia__cielo ${clima ? '' : 'dia__cielo--vacio'}`}>
+                <span className="dia__n" aria-hidden="true">{DIAS[d.getDay()][0].toUpperCase()}{DIAS[d.getDay()].slice(1, 3)}</span>
+                {clima && <span className="dia__i" aria-hidden="true"><Icono nombre={clima} tam={16} /></span>}
+                <span className="sr">{nombre}: {clima ? (etiquetaDe(clima) || 'Cielo neutro') : 'sin registro, cielo despejado'}</span>
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+      {patron
+        ? <p className="cuerpo">{patron}</p>
+        : <p className="meta">Con {MIN_DIAS_PATRON} días contados en la semana verás lo que se repite. Van {registrados}; {textoFaltan(faltan)}, sin apuro.</p>}
+    </section>
+  )
+}
+
+// Tus patrones (RF-17, HU-07): solo con 3 días o más, y cada patrón enlaza los días que lo sostienen.
+// Describen; no juzgan ni diagnostican. Con pocos datos se dice cuántos faltan y no se inventa nada.
+const DIAS_CORTOS = 5
+export function Patrones({ registros, neutral = false, onDia }) {
+  const { faltan, lista } = patrones(registros, { neutral })
+  const corta = (f) => { const d = aFecha(f); return `${DIAS[d.getDay()].slice(0, 3)} ${d.getDate()}` }
+  return (
+    <section className="ayudo" aria-labelledby="patrones-titulo">
+      <h2 id="patrones-titulo" className="titulo-s">Tus patrones</h2>
+      {faltan > 0 ? (
+        <p className="meta">Con {MIN_DIAS_PATRON} días contados aparecen tus patrones: {textoFaltan(faltan)}. Sin apuro; con pocos datos no inventamos nada.</p>
+      ) : !lista.length ? (
+        <p className="meta">Por ahora nada se repite en 3 días o más. Está bien así.</p>
+      ) : (
+        <>
+          <p className="meta">Lo que se repite en tus registros. Son coincidencias, no un diagnóstico.</p>
+          <ul className="lista">
+            {lista.map((p) => {
+              const recientes = p.fechas.slice(-DIAS_CORTOS)
+              const mas = p.fechas.length - recientes.length
+              return (
+                <li key={p.id} className="fila fila--columna patron">
+                  <span className="fila__titulo">{p.texto}</span>
+                  <div className="patron__dias" role="group" aria-label={`Días de este patrón: ${p.fechas.length}`}>
+                    {recientes.map((f) => (
+                      <button key={f} type="button" className="chip-dia" onClick={() => onDia?.(f)} aria-label={`Ver el ${fechaLarga(f).toLowerCase()}`}>
+                        {corta(f)}
+                      </button>
+                    ))}
+                    {mas > 0 && <small className="fila__desc">y {mas} más</small>}
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </>
+      )}
+    </section>
+  )
+}
+
 // 30 días alineados por día de la semana (L a D)
 function Calendario({ dias, onDia, onVacio }) {
   const hoy = new Date().toLocaleDateString('en-CA')
@@ -108,7 +179,7 @@ function Calendario({ dias, onDia, onVacio }) {
   )
 }
 
-export function Historial({ cabecera, dias, demo, registros, refugios, trampas = [], onDia, onAlternarDemo }) {
+export function Historial({ cabecera, dias, demo, registros, refugios, trampas = [], neutral = false, onDia, onAlternarDemo }) {
   const [vacio, setVacio] = useState(null)
   const hoy = new Date().toLocaleDateString('en-CA')
   // B14: rango corto («28 oct – 26 nov») para que la cabecera no se parta en dos líneas
@@ -129,6 +200,8 @@ export function Historial({ cabecera, dias, demo, registros, refugios, trampas =
           ? 'Hoy todavía no registras tu cielo. Puedes hacerlo en Inicio.'
           : `${fechaLarga(vacio)}: sin registro. Está bien, no es un fallo.`}</p>}
         <p className="cap"><Icono nombre="info" tam={16} />Los días sin registro no son un fallo: el cielo sigue despejado.</p>
+        <CieloSemana semana={dias.slice(-7)} neutral={neutral} />
+        <Patrones registros={dias.flatMap((d) => d.registros ?? [])} neutral={neutral} onDia={onDia} />
         <LoQueTeAyudo refugios={refugios} />
         <TrampasFrecuentes trampas={trampas} />
       </section>
