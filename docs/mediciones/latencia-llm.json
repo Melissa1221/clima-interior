@@ -1,0 +1,11 @@
+{
+  "n": 20,
+  "errores": 0,
+  "p50_s": 0.84,
+  "p95_s": 2.53,
+  "max_s": 3.16,
+  "fecha": "2026-12-02",
+  "via": "server/reflexion.mjs -> Groq (openai/gpt-oss-120b, respaldo gpt-oss-20b y qwen3.8-27b)",
+  "pausa_ms": 3000,
+  "objetivo": "p95 <= 10 s (RNF-19)"
+}

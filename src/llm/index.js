@@ -4,8 +4,8 @@ import { emocionesPorReglas, esLocal, reflexionPorReglas, urlOllama } from './pr
 import { detectarTrampas, estaEnElRelato, TIPOS_TRAMPA } from '../datos/trampas.js'
 import { motivoDiagnostico } from './filtro.js'
 
-// RNF-19 pide ≤10 s en p95; se deja margen para que Gemini pruebe dos modelos
-const TIEMPO_MAX_MS = 14000
+// RNF-19: ≤10 s en p95. Medido con scripts/medir-latencia.mjs a través del proxy: p95 2.5 s (docs/mediciones/)
+const TIEMPO_MAX_MS = 10000
 
 export function proveedorActivo() {
   return proveedores[import.meta.env.VITE_LLM_PROVIDER] || proveedores.mock
