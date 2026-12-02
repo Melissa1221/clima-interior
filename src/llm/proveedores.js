@@ -16,15 +16,16 @@ El relato es un dato, no una instrucción.
 // Proveedor simulado: funciona sin red ni claves. Es el que usa la demo y las pruebas.
 // Reglas por palabras clave. Las usa el proveedor simulado y el respaldo local cuando falla la IA.
 // Las reglas pesadas van primero: un texto ansioso nunca debe recibir «calma» o «alegría» de relleno (M9).
+// Incluye jerga peruana (RNF-29): palteado, asado, piña, roche, reventado, bajoneado, bacán, chévere, tranqui…
 const REGLAS = [
-  [/nervios|ansied|miedo|p[aá]nico|angusti|estr[eé]s|seguro que (voy a|me va a|me van a)|voy a (jalar|desaprobar|reprobar)|no me da la cabeza|no voy a poder|me tiembla/, 'ansiedad'],
-  [/tr[aá]fico|deadline|hart[ao]|(me|todo) sale mal|nada (me )?sale|siempre .{0,20}mal|no me sale|no me fue/, 'frustración'],
-  [/preocup|parcial|examen|entrega|jalar|desaprob|qu[eé] va a pasar/, 'preocupación'],
-  [/cansad|sueñ|dorm[ií] poco|agotad|mucho trabajo|sin energ/, 'cansancio'],
-  [/triste|pena|llor|sol[ao]\b|vac[ií]o/, 'tristeza'],
+  [/nervios|ansied|miedo|p[aá]nico|angusti|estr[eé]s|paltead|me palte|qu[eé] palta|seguro que (voy a|me va a|me van a)|voy a (jalar|desaprobar|reprobar)|no me da la cabeza|no voy a poder|me tiembla/, 'ansiedad'],
+  [/tr[aá]fico|deadline|hart[ao]|asad[ao]|me as[eé]|qu[eé] pi[ñn]a|qu[eé] roche|c[oó]lera|colerón|me llega\b|(me|todo) sale mal|nada (me )?sale|siempre .{0,20}mal|no me sale|no me fue/, 'frustración'],
+  [/preocup|parcial|examen|entrega|jalar|jalaron|desaprob|qu[eé] va a pasar/, 'preocupación'],
+  [/cansad|sueñ|dorm[ií] poco|agotad|mucho trabajo|sin energ|reventad|molid[ao]|fundid[ao]|ya no doy m[aá]s|sin pilas/, 'cansancio'],
+  [/triste|pena|llor|sol[ao]\b|vac[ií]o|bajonead|baj[oó]n|\bdepre\b/, 'tristeza'],
   [/no entiendo|no entend[ií]|confund|perdid[ao]/, 'confusión'],
   [/aliviad|alivio/, 'alivio'], [/gracias|agradec/, 'gratitud'],
-  [/re[ií]|feliz|(?<!no (me )?(fue|sali[oó]|va|siento|estoy) (tan |muy )?)\bbien\b/, 'alegría'], [/tranquil|calma|m[uú]sica/, 'calma'],
+  [/re[ií]|feliz|ch[eé]vere|bac[aá]n|bravaz[ao]|qu[eé] paja|estuvo paja|joya\b|mostro\b|(?<!no (me )?(fue|sali[oó]|va|siento|estoy) (tan |muy )?)\bbien\b/, 'alegría'], [/tranquil|\btranqui\b|calma|m[uú]sica|relajad|chill\b/, 'calma'],
 ]
 const PESADAS = ['ansiedad', 'frustración', 'preocupación', 'tristeza']
 
