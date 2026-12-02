@@ -115,14 +115,23 @@ npm run datos
 
 ## Despliegue
 
-La app es estática (`npm run build` genera `dist/`) y se publica en Vercel con `vercel.json`: caché larga para los archivos con hash, sin caché para `sw.js` y el manifiesto, para que cada versión nueva llegue sola.
+La interfaz es estática (`npm run build` genera `dist/`) y la IA pasa por una función de Vercel (`api/reflexion.js`). Se publica con `vercel.json`: caché larga para los archivos con hash, sin caché para `sw.js` y el manifiesto, para que cada versión nueva llegue sola.
+
+**Variables de entorno en Vercel** (Settings → Environment Variables, Production):
+
+| Variable | Valor | Para qué |
+|---|---|---|
+| `VITE_LLM_PROVIDER` | `remoto` | La app usa el proxy `/api/reflexion` |
+| `GROQ_API_KEY` | tu clave de https://console.groq.com/keys | La lee **solo** la función; va sin `VITE_` para que no entre al bundle |
 
 ```bash
 npx vercel login          # una vez, con tu cuenta
 npx vercel deploy --prod  # publica la versión de producción
 ```
 
-La versión pública usa el proveedor `mock` (sin claves). Una clave de Gemini en `VITE_GEMINI_API_KEY` quedaría dentro del bundle y visible para cualquiera: para usar una IA remota hay que ponerla detrás de un proxy (`VITE_REMOTO_URL`). Para despliegues automáticos por cada PR, conecta el repositorio desde el panel de Vercel.
+**Cómo funciona la IA en producción:** el navegador manda solo el relato y la preferencia de largo a `/api/reflexion`. La función arma el prompt (el navegador no puede mandar uno propio), llama a Groq (`openai/gpt-oss-120b`; si está saturado prueba `gpt-oss-20b` y `qwen3.8-27b`), limita a 20 pedidos por minuto por IP y nunca registra el relato. La respuesta pasa por la validación del esquema y por el filtro contra diagnósticos (`src/llm/filtro.js`). Si algo falla o tarda más de 10 s, la app usa la reflexión local por reglas y sigue funcionando. Latencia medida: p95 2,5 s (`npm run latencia`, en `docs/mediciones/`).
+
+En local, `npm run dev` sirve el mismo proxy: pon `GROQ_API_KEY` y `VITE_LLM_PROVIDER=remoto` en `.env`.
 
 Comprobado en https://clima-interior.vercel.app: el service worker toma el control, el manifiesto es válido, las fuentes cargan y, tras la primera visita, funcionan sin conexión la bienvenida, la demo de 30 días y la pantalla de ayuda en crisis (aparece en menos de 1 s).
 

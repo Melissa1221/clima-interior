@@ -1,0 +1,15 @@
+{
+  "fecha": "2026-12-02",
+  "url": "build de producción local (vite preview), Lighthouse móvil por defecto",
+  "puntajes": {
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+  },
+  "LCP_s": 0.75,
+  "TBT_ms": 10,
+  "CLS": 0.00046245170045212,
+  "speed_index_s": 2.14,
+  "nota": "INP no se mide en laboratorio; TBT es su indicador. Repetir sobre la URL publicada."
+}

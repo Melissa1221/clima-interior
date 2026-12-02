@@ -38,9 +38,9 @@ C4Container
     Container(sw, "Service worker", "Workbox", "Caché offline de la app, los datos demo y los recursos de crisis.")
     ContainerDb(local, "Perfil local", "localStorage → IndexedDB", "Registros, permisos, ajustes de accesibilidad, ritmo, lo aprendido y el motivo de cada cambio. El audio no se guarda.")
     Container(rele, "Relé de salas", "Node.js + ws (server/salas.mjs)", "Reenvía mensajes numéricos entre quienes tienen el mismo código. No guarda diarios; borra la sala al cerrarla o a las 24 h.")
-    Container(proxy, "Proxy LLM", "Función serverless", "Guarda la clave de la API remota (pendiente).")
+    Container(proxy, "Proxy LLM", "Función de Vercel api/reflexion.js", "Arma el prompt, guarda la clave de Groq, limita 20 pedidos/min por IP y no registra el relato.")
   }
-  System_Ext(llm, "LLM", "Groq / Gemini / Claude / Ollama")
+  System_Ext(llm, "LLM", "Groq (gpt-oss-120b, con respaldo) / Gemini / Ollama")
 
   Rel(usuario, pwa, "Usa", "navegador o app instalada")
   Rel(pwa, sw, "Pide recursos")
@@ -48,7 +48,7 @@ C4Container
   Rel(pwa, proxy, "Relato", "HTTPS")
   Rel(proxy, llm, "Prompt", "HTTPS")
   Rel(pwa, llm, "Ollama local", "HTTP")
-  Rel(pwa, llm, "Groq o Gemini (demo)", "HTTPS")
+  Rel(pwa, llm, "Groq o Gemini directo (solo desarrollo)", "HTTPS")
   Rel(pwa, rele, "Clima en números", "WebSocket")
   UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
@@ -115,10 +115,10 @@ C4Deployment
       Container(modelo, "Modelo local", "llama3.2", "Reflexión generada en el dispositivo.")
     }
   }
-  Deployment_Node(prox, "Proxy LLM (opcional)", "Función serverless") {
-    Container(proxy, "Proxy", "HTTPS", "Guarda la clave de la API remota.")
+  Deployment_Node(prox, "Proxy LLM", "Vercel Functions (Node), mismo dominio") {
+    Container(proxy, "api/reflexion.js", "HTTPS", "Guarda GROQ_API_KEY; el navegador nunca la ve.")
   }
-  System_Ext(llm, "API del LLM", "Claude o Gemini")
+  System_Ext(llm, "API del LLM", "Groq")
 
   Rel(pwa, estaticos, "Primera visita y versiones nuevas", "HTTPS")
   Rel(pwa, sw, "Pide recursos")

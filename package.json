@@ -16,7 +16,8 @@
     "video:grabar": "node scripts/video/grabar.mjs",
     "video:montar": "node scripts/video/montar.mjs",
     "salas": "node server/salas.mjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "latencia": "node --env-file=.env scripts/medir-latencia.mjs"
   },
   "dependencies": {
     "@fontsource-variable/lexend": "^5.3.0",
