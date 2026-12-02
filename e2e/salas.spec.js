@@ -13,7 +13,7 @@ async function dispositivo(browser, mensajes) {
   await primerUsoHecho(ctx)
   const page = await ctx.newPage()
   page.on('websocket', (ws) => {
-    if (!ws.url().includes(':8790')) return // solo el relé de salas (Vite también abre un websocket)
+    if (!ws.url().includes(`:${process.env.E2E_PUERTO_SALAS || 8790}`)) return // solo el relé de salas (Vite también abre un websocket)
     ws.on('framesent', (f) => mensajes.push(f.payload))
     ws.on('framereceived', (f) => mensajes.push(f.payload))
   })
