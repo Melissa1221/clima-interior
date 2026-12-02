@@ -56,6 +56,18 @@ async function pagina(perfil = PERFIL(), viewport = { width: 375, height: 812 })
   await p.waitForTimeout(600)
   return p
 }
+// Dictado con poca confianza (RF-07): el resultado final llega con confianza 0.5
+const DICTADO_DUDOSO = () => {
+  class SR {
+    start() { setTimeout(() => { const r = [{ transcript: 'hoy estuve palteada por la expo y no dormí', confidence: 0.5 }]; r.isFinal = true; this.onresult?.({ results: [r] }) }, 300) }
+    stop() { setTimeout(() => this.onend?.(), 30) }
+    abort() {}
+    get processLocally() { return true }
+    set processLocally(v) { this._l = v }
+  }
+  window.SpeechRecognition = SR
+  window.webkitSpeechRecognition = SR
+}
 const boton = async (p, nombre) => { await p.getByRole('button', { name: nombre }).first().click(); await p.waitForTimeout(350) }
 const radio = async (p, nombre, grupo) => {
   const raiz = grupo ? p.getByRole('radiogroup', { name: grupo }) : p
@@ -191,6 +203,42 @@ try {
   p = await pagina()
   await boton(p, 'Historial'); await p.waitForTimeout(800)
   await p.evaluate(() => document.querySelector('#trampas-titulo')?.scrollIntoView({ block: 'center' })); await foto(p, '49-trampas-frecuentes')
+  await p.context().close()
+
+  // PC4 · Revisión obligatoria cuando el dictado duda (RF-07)
+  p = await pagina(PERFIL({ registros: [], refugios: [] }))
+  await p.addInitScript(DICTADO_DUDOSO); await p.reload(); await p.waitForTimeout(600)
+  await radio(p, 'Nublado'); await boton(p, 'Contar mi día por voz'); await boton(p, 'Activar micrófono'); await p.waitForTimeout(900)
+  await boton(p, 'Terminar'); await foto(p, '50-revisar-dictado')
+  await p.context().close()
+
+  // PC4 · Tu cielo de la semana y tus patrones (RF-17, RF-43)
+  p = await pagina(PERFIL({ registros: [], refugios: [] }))
+  await boton(p, 'Historial'); await boton(p, 'Mirar 30 días de ejemplo'); await p.waitForTimeout(800)
+  await p.evaluate(() => document.querySelector('#semana-titulo')?.scrollIntoView({ block: 'start' })); await foto(p, '51-cielo-semana')
+  await p.evaluate(() => document.querySelector('#patrones-titulo')?.scrollIntoView({ block: 'start' })); await foto(p, '52-patrones')
+  await p.context().close()
+
+  // PC4 · Ritual de cierre (RF-30)
+  p = await pagina()
+  await radio(p, 'Soleado'); await boton(p, /^Escribir/)
+  await p.getByRole('textbox').fill('Hoy terminé la entrega, salí a caminar y escuché música'); await boton(p, 'Listo')
+  await p.getByText('Toca las nubes').waitFor(); await p.locator('.nube').first().click(); await boton(p, 'Seguir')
+  await p.waitForTimeout(500); await boton(p, 'Terminar por hoy'); await foto(p, '53-cierre-palabras')
+  await boton(p, 'Exhalar juntos'); await p.waitForTimeout(2500); await foto(p, '54-cierre-exhalar')
+  await p.context().close()
+
+  // PC4 · «No quiero profundizar» (RF-34)
+  p = await pagina()
+  await radio(p, 'Tormenta'); await boton(p, /^Escribir/)
+  await p.getByRole('textbox').fill('Hoy no quiero hablar mucho'); await boton(p, 'Listo')
+  await p.getByText('Toca las nubes').waitFor(); await boton(p, 'No quiero profundizar'); await foto(p, '55-no-profundizar')
+  await p.context().close()
+
+  // PC4 · Demo restablecible (RNF-30)
+  p = await pagina(PERFIL({ registros: [], refugios: [] }))
+  await boton(p, 'Historial'); await boton(p, 'Mirar 30 días de ejemplo'); await p.waitForTimeout(800)
+  await p.getByRole('button', { name: 'Restablecer la demo' }).scrollIntoViewIfNeeded(); await foto(p, '56-demo-restablecer')
   await p.context().close()
 
   if (errores.length) throw new Error(`Errores en la página: ${errores.join(' | ')}`)
