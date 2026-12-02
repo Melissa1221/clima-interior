@@ -90,6 +90,12 @@ const PANTALLAS = {
     await p.getByRole('button', { name: /Historial/ }).click()
     await p.getByRole('button', { name: 'Mirar 30 días de ejemplo' }).click()
   },
+  'restablecer la demo (confirmación)': async (p) => {
+    await p.getByRole('button', { name: /Historial/ }).click()
+    await p.getByRole('button', { name: 'Mirar 30 días de ejemplo' }).click()
+    await p.getByRole('button', { name: 'Restablecer la demo' }).click()
+    await p.getByRole('dialog', { name: '¿Restablecer la demo?' }).waitFor()
+  },
   'detalle de un día': async (p) => {
     await p.getByRole('button', { name: /Historial/ }).click()
     await p.getByRole('button', { name: 'Mirar 30 días de ejemplo' }).click()
