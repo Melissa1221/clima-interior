@@ -7,7 +7,10 @@ export const CLIMAS = ['soleado', 'nublado', 'lluvia', 'tormenta', 'niebla']
 export const VALENCIA = { soleado: 0.7, nublado: 0.1, niebla: -0.2, lluvia: -0.4, tormenta: -0.8 }
 export const HORAS_DE_VIDA = 24
 
-// Qué campos numéricos lleva cada tipo (además de "tipo" y "de")
+// Motivos para reportar a alguien (RF-29). Lista cerrada: por la red viaja solo el índice, nunca texto libre
+export const MOTIVOS = ['Me incomoda', 'Parece spam o un bot', 'No sé quién es', 'Otro motivo']
+
+// Qué campos numéricos lleva cada tipo (además de "tipo", "de" y la secuencia opcional "s")
 const CAMPOS = {
   hola: ['creador'],
   clima: ['c', 'v'],
@@ -15,21 +18,33 @@ const CAMPOS = {
   adios: [],
   expulsar: ['a'],
   cerrar: [],
+  reportar: ['a', 'r'],
+  // Solo lo genera el relé para la creadora: a quién reportaron, el último motivo y cuántas personas distintas.
+  // No lleva "de": quien reporta queda anónimo
+  reporte: ['a', 'r', 'n'],
 }
+const SIN_AUTOR = new Set(['reporte'])
 
 const esId = (n) => Number.isInteger(n) && n > 0 && n < 2 ** 32
+const esMotivo = (r) => Number.isInteger(r) && r >= 0 && r < MOTIVOS.length
 
 export function validarMensaje(m) {
   if (!m || typeof m !== 'object' || Array.isArray(m)) return false
   const campos = CAMPOS[m.tipo]
   if (!campos) return false
+  const obligatorias = [SIN_AUTOR.has(m.tipo) ? [] : ['de'], campos].flat()
   const claves = Object.keys(m)
-  if (claves.length !== campos.length + 2 || !claves.every((k) => k === 'tipo' || k === 'de' || campos.includes(k))) return false
-  if (!esId(m.de)) return false
+  if (!claves.every((k) => k === 'tipo' || k === 's' || obligatorias.includes(k))) return false
+  if (!obligatorias.every((k) => claves.includes(k))) return false
+  // "s": número de secuencia por emisor; con "de" identifica cada mensaje para descartar duplicados (RNF-21)
+  if ('s' in m && !esId(m.s)) return false
+  if (!SIN_AUTOR.has(m.tipo) && !esId(m.de)) return false
   if (m.tipo === 'hola') return m.creador === 0 || m.creador === 1
   if (m.tipo === 'clima') return Number.isInteger(m.c) && m.c >= 0 && m.c < CLIMAS.length
     && typeof m.v === 'number' && m.v >= -1 && m.v <= 1
   if (m.tipo === 'expulsar') return esId(m.a)
+  if (m.tipo === 'reportar') return esId(m.a) && m.a !== m.de && esMotivo(m.r)
+  if (m.tipo === 'reporte') return esId(m.a) && esMotivo(m.r) && Number.isInteger(m.n) && m.n > 0 && m.n <= 100
   return true
 }
 
