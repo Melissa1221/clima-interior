@@ -44,7 +44,8 @@ export async function escucharVolumen({ alNivel, w = window } = {}) {
     flujo = await w.navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
     if (cerrado) { cerrar(); return cerrar }
     ctx = new Ctx()
-    if (ctx.state === 'suspended') await ctx.resume().catch(() => {})
+    // se reanuda sin esperar: si el navegador lo retiene, el paisaje solo tarda en reaccionar
+    if (ctx.state === 'suspended') ctx.resume?.().catch(() => {})
     const analizador = ctx.createAnalyser()
     analizador.fftSize = 512
     ctx.createMediaStreamSource(flujo).connect(analizador)

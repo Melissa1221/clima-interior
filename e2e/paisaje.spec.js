@@ -8,7 +8,7 @@ async function micConVolumen(page) {
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = async () => {
       const ctx = new AudioContext()
-      await ctx.resume()
+      ctx.resume()
       const tono = ctx.createOscillator()
       const ganancia = ctx.createGain()
       ganancia.gain.value = 0.8
