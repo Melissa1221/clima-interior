@@ -142,8 +142,8 @@ export function formasDelCielo({ hy: horizonte = 350, cielo = 'nublado', visible
   }
   if (v.niebla) {
     s += '<g class="cielo__niebla">' + [40, 82, 124, 166].map((dy, i) =>
-      `<path d="M${i % 2 ? -20 : 10} ${sobre(hy, -dy)} H385" stroke="#8E959C" stroke-width="10" stroke-dasharray="70 26" stroke-linecap="round" opacity=".35"/>` +
-      `<path d="M${i % 2 ? -20 : 10} ${sobre(hy, -dy)} H385" stroke="#fff" stroke-width="6" stroke-dasharray="70 26" stroke-linecap="round" opacity=".85"/>`).join('') + '</g>'
+      `<path d="M${i % 2 ? -20 : 10} ${sobre(hy, -dy)} H385" stroke="#fff" stroke-width="18" stroke-dasharray="110 50" stroke-linecap="round" opacity=".28"/>` +
+      `<path d="M${i % 2 ? -20 : 10} ${sobre(hy, -dy)} H385" stroke="#fff" stroke-width="7" stroke-dasharray="80 60" stroke-linecap="round" opacity=".45"/>`).join('') + '</g>'
   }
   if (v.nubes) {
     const relleno = tormenta ? '#7C7896' : '#FFFFFF'
