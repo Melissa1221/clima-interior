@@ -17,6 +17,7 @@ import { DESCRIPCION, climaEfectivo } from './datos/climas.js'
 import { diasRegistrados, fechaLocal, registrosDelDia, treintaDias } from './datos/historial.js'
 import { Ayuda, Cabecera, Pestanas } from './componentes/Ui.jsx'
 import { TemaNoche } from './componentes/Escena.jsx'
+import Subtitulo from './componentes/Subtitulo.jsx'
 import { Bienvenida, Menor } from './pantallas/Bienvenida.jsx'
 import Inicio from './pantallas/Inicio.jsx'
 import { Despedida, ElegirCielo, Emociones, Escuchando, Guardado, Pensando, PredecibleComo, Relato, Trampa } from './pantallas/Checkin.jsx'
@@ -593,6 +594,7 @@ export default function App() {
         {PESTANA_DE[pantalla] && completo && <Pestanas actual={PESTANA_DE[pantalla]} onIr={irAPestana} />}
         {import.meta.env.DEV && <footer className="pie-dev">LLM activo: {proveedorActivo().nombre}</footer>}
       </main>
+      {!crisis && <Subtitulo />}
 
       {hoja === 'mic' && (
         <HojaMicrofono estado={privacidad.grabarVoz ? estadoVoz() : sttDisponible() ? 'sin-permiso' : 'sin-navegador'} onActivar={activarMicrofono} onInternet={transcribirPorEstaVez}

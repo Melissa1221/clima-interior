@@ -31,8 +31,11 @@ export function crearGrabacion({ alTexto, alError, alTerminar, local = false }) 
   return rec
 }
 
-// Texto a voz (RF-03, RF-09). Siempre va acompañado del texto visible en pantalla.
+// Texto a voz (RF-03, RF-09). Siempre va acompañado del texto visible en pantalla: si no está a la vista,
+// <Subtitulo> lo muestra (RNF-08), también cuando el navegador no tiene voz.
+export const EVENTO_DECIR = 'clima-interior:decir'
 export function decir(texto) {
+  window.dispatchEvent(new CustomEvent(EVENTO_DECIR, { detail: texto }))
   if (!('speechSynthesis' in window)) return
   const u = new SpeechSynthesisUtterance(texto)
   u.lang = 'es-PE'
