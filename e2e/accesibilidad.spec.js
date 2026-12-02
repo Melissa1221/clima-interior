@@ -61,6 +61,14 @@ const PANTALLAS = {
     await p.getByRole('button', { name: 'No sé, guardar igual' }).click()
     await p.locator('.reflexion').waitFor()
   },
+  'no quiero profundizar (S28)': async (p) => {
+    await p.getByRole('radio', { name: /Lluvia/ }).click()
+    await p.getByRole('button', { name: /Escribir/ }).first().click()
+    await p.getByRole('textbox').fill('Hoy no quiero hablar mucho')
+    await p.getByRole('button', { name: 'Listo' }).click()
+    await p.getByRole('button', { name: 'No quiero profundizar' }).click()
+    await p.getByText('Sin más preguntas por hoy').waitFor()
+  },
   'oferta de respiro': async (p) => {
     await p.getByRole('radio', { name: /Lluvia/ }).click()
     await p.getByRole('button', { name: 'Guardar así' }).click()
