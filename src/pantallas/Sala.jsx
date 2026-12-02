@@ -1,15 +1,15 @@
 // Clima compartido (RF-26 a RF-29, HU-12, HU-13): ves cómo está tu grupo sin nombres ni textos.
 // Pantallas v3 refinada grupo B: B07 inicio de salas, B08 sala activa (cada persona es una nubecita junto a Garúa)
-// y B09 gestión (quien creó la sala saca a alguien o la cierra).
+// y B09 gestión (quien creó la sala saca a alguien o la cierra; cualquiera puede reportar a alguien, RF-29).
 import { useEffect, useRef, useState } from 'react'
 import Icono from '../componentes/Icono.jsx'
-import { Aviso, Boton, Enlace, ElegirClima } from '../componentes/Ui.jsx'
+import { Aviso, Boton, Enlace, ElegirClima, HojaInferior } from '../componentes/Ui.jsx'
 import { Escena, Suelo } from '../componentes/Escena.jsx'
 import Garua from '../mundo/Garua.jsx'
 import { CLIMAS, DESCRIPCION } from '../datos/climas.js'
 import { crearSala } from '../salas/sala.js'
 import { crearTransporte, modoDeSalas } from '../salas/transporte.js'
-import { generarCodigo, normalizarCodigo, codigoValido, HORAS_DE_VIDA } from '../salas/mensaje.js'
+import { generarCodigo, normalizarCodigo, codigoValido, HORAS_DE_VIDA, MOTIVOS } from '../salas/mensaje.js'
 
 const etiqueta = (id) => CLIMAS.find((c) => c.id === id)?.etiqueta ?? ''
 const AMIGAS = ['amiga-base', 'amiga-lavanda', 'amiga-menta', 'amiga-durazno']
@@ -34,6 +34,22 @@ const FIN = {
   desconectado: 'Se perdió la conexión con la sala.',
 }
 
+// RF-29: reportar sin acceso a diarios. Solo viaja el seudónimo (su número efímero) y un motivo de esta lista
+function HojaReportar({ persona, onMotivo, onCerrar }) {
+  return (
+    <HojaInferior titulo={`¿Por qué reportas a ${persona.seudonimo}?`} id="reportar-titulo" onCerrar={onCerrar}>
+      <p className="cap"><Icono nombre="lock" tam={16} />Solo se envía su seudónimo y el motivo, nunca lo que contaste.
+        Dejarás de ver a {persona.seudonimo} en esta sala y la persona que la creó recibirá el aviso.</p>
+      <div className="opciones-ia">
+        {MOTIVOS.map((m, i) => (
+          <button key={m} type="button" className="opcion-ia opcion-ia--linea" onClick={() => onMotivo(i)}><span><b>{m}</b></span></button>
+        ))}
+      </div>
+      <Boton tipo="texto" onClick={onCerrar}>Cancelar</Boton>
+    </HojaInferior>
+  )
+}
+
 function Persona({ p, i, tu }) {
   const [izq, abajo] = SITIOS[i % SITIOS.length]
   return (
@@ -51,6 +67,8 @@ export default function Sala({ cabecera, capas, climaHoy, codigoInicial = '', pe
   const [codigo, setCodigo] = useState(codigoInicial)
   const [error, setError] = useState(null)
   const [aviso, setAviso] = useState(null)
+  const [reportando, setReportando] = useState(null)
+  const [avisoSala, setAvisoSala] = useState(null)
   const sala = useRef(null)
 
   useEffect(() => () => sala.current?.salir(), [])
@@ -58,7 +76,7 @@ export default function Sala({ cabecera, capas, climaHoy, codigoInicial = '', pe
   function entrar(cod, creador) {
     setError(null)
     sala.current = crearSala({
-      codigo: cod, creador, transporte: crearTransporte(cod, { crear: creador }), alCambio: setEstado,
+      codigo: cod, creador, crearTransporte: (opciones) => crearTransporte(cod, opciones), alCambio: setEstado,
     })
   }
 
@@ -89,6 +107,12 @@ export default function Sala({ cabecera, capas, climaHoy, codigoInicial = '', pe
     } catch {
       setAviso(enlace)
     }
+  }
+
+  function reportar(motivo) {
+    sala.current.reportar(reportando.id, motivo)
+    setAvisoSala(`Reportaste a ${reportando.seudonimo}. Ya no aparece en tu sala.`)
+    setReportando(null)
   }
 
   function volver() {
@@ -144,7 +168,7 @@ export default function Sala({ cabecera, capas, climaHoy, codigoInicial = '', pe
   }
 
   // B08 · Sala activa (con la gestión de B09 en la misma lista, para quien la creó)
-  const { yo, otros, colectivo } = estado
+  const { yo, otros, colectivo, reportes } = estado
   const total = otros.length + 1
   const todos = [{ ...yo, tu: true }, ...otros]
   return (
@@ -164,6 +188,19 @@ export default function Sala({ cabecera, capas, climaHoy, codigoInicial = '', pe
       </Escena>
       <Suelo matas={false}>
         {estado.transporte === 'local' && <AvisoDemo />}
+        {estado.conexion === 'sin conexión' && (
+          <Aviso titulo="Sin conexión">
+            {estado.pendientes
+              ? `${estado.pendientes} ${estado.pendientes === 1 ? 'cambio espera' : 'cambios esperan'} en este teléfono y se enviarán en orden al volver la red.`
+              : 'Tus cambios se guardan en este teléfono y se enviarán en orden al volver la red.'}
+          </Aviso>
+        )}
+        {yo.creador && reportes.map((r) => (
+          <Aviso key={r.id} tipo="error" titulo={`${r.seudonimo} recibió ${r.n} ${r.n === 1 ? 'reporte' : 'reportes'}`}>
+            Último motivo: {MOTIVOS[r.motivo]}. Nadie ve lo que contó; tú decides si sale de la sala.
+          </Aviso>
+        ))}
+        {avisoSala && <p className="cap" role="status">{avisoSala}</p>}
         <div className="mi-clima">
           {yo.clima ? (
             <div className="mi-clima__fila">
@@ -199,7 +236,9 @@ export default function Sala({ cabecera, capas, climaHoy, codigoInicial = '', pe
               <span className="fila__textos"><span className="fila__titulo">{p.seudonimo}</span>
                 <small className="fila__desc">{p.clima ? etiqueta(p.clima) : 'sin compartir'}</small></span>
               {p.creador && <small className="meta">creó la sala</small>}
-              {yo.creador && <Enlace onClick={() => sala.current.expulsar(p.id)} aria-label={`Sacar a ${p.seudonimo}`}>Sacar</Enlace>}
+              {yo.creador
+                ? <Enlace onClick={() => sala.current.expulsar(p.id)} aria-label={`Sacar a ${p.seudonimo}`}>Sacar</Enlace>
+                : <Enlace onClick={() => setReportando(p)} aria-label={`Reportar a ${p.seudonimo}`}>Reportar</Enlace>}
             </li>
           ))}
         </ul>
@@ -223,6 +262,7 @@ export default function Sala({ cabecera, capas, climaHoy, codigoInicial = '', pe
           <Boton tipo="texto" onClick={volver}>Salir</Boton>
         </div>
       </Suelo>
+      {reportando && <HojaReportar persona={reportando} onMotivo={reportar} onCerrar={() => setReportando(null)} />}
     </>
   )
 }
