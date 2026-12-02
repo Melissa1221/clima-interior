@@ -1,5 +1,7 @@
 // Voz a texto con Web Speech API (RF-05). Si el navegador no la soporta o el micrófono
 // está bloqueado, la interfaz ofrece escribir sin perder el clima elegido (RF-08, RF-10).
+import { confianzaMedia } from './confianza.js'
+
 export function sttDisponible() {
   return 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window
 }
@@ -21,7 +23,8 @@ export function crearGrabacion({ alTexto, alError, alTerminar, local = false }) 
   let texto = ''
   rec.onresult = (e) => {
     texto = Array.from(e.results).map((r) => r[0].transcript).join(' ')
-    alTexto(texto)
+    // RF-07: la confianza de los resultados finales decide si el texto se revisa antes de seguir
+    alTexto(texto, confianzaMedia(e.results))
   }
   rec.onerror = (e) => alError(e.error)
   rec.onend = () => alTerminar(texto)
