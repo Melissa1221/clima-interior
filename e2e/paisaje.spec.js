@@ -134,3 +134,55 @@ test.describe('paisaje que evoluciona (RF-22, HU-08)', () => {
     await expect(velo).toHaveCount(0)
   })
 })
+
+test.describe('paisaje del día como fondo de pantalla (RF-44, HU-32)', () => {
+  // Se cuenta cada imagen que la app genera, para probar que nunca lo hace por su cuenta
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__imagenes = 0
+      const original = HTMLCanvasElement.prototype.toBlob
+      HTMLCanvasElement.prototype.toBlob = function (...a) { window.__imagenes++; return original.apply(this, a) }
+      // el navegador de pruebas no comparte archivos: se descarga
+      Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true })
+    })
+  })
+
+  async function diaGuardado(page) {
+    await page.goto('/')
+    await page.getByRole('radio', { name: /Lluvia/ }).click()
+    await page.getByRole('button', { name: /Escribir/ }).first().click()
+    await page.getByRole('textbox').fill('Hablé con Rocío de mi secreto del trabajo')
+    await page.getByRole('button', { name: 'Listo' }).click()
+    await page.getByRole('button', { name: 'No sé, guardar igual' }).click()
+    const ahoraNo = page.getByRole('button', { name: 'Ahora no' })
+    if (await ahoraNo.isVisible()) await ahoraNo.click()
+    await page.getByRole('button', { name: 'Hasta mañana' }).click()
+    await page.getByRole('button', { name: /Historial/ }).click()
+    await page.locator('.calendario button').first().click()
+  }
+
+  test('lo pido: se descarga un PNG del tamaño de la pantalla del celular, sin texto del diario', async ({ page }) => {
+    await diaGuardado(page)
+    const boton = page.getByRole('button', { name: 'Poner como fondo del día' })
+    const caja = await boton.boundingBox()
+    expect(caja.height).toBeGreaterThanOrEqual(44)
+    const [descarga] = await Promise.all([page.waitForEvent('download'), boton.click()])
+    expect(descarga.suggestedFilename()).toMatch(/^clima-interior-fondo-\d{4}-\d{2}-\d{2}\.png$/)
+    expect(descarga.suggestedFilename()).not.toMatch(/Roc|secreto/i)
+    const png = await (await import('node:fs/promises')).readFile(await descarga.path())
+    expect(png.subarray(1, 4).toString()).toBe('PNG')
+    const ancho = png.readUInt32BE(16)
+    const alto = png.readUInt32BE(20)
+    const { w, h, dpr } = await page.evaluate(() => ({ w: screen.width, h: screen.height, dpr: devicePixelRatio }))
+    expect(ancho).toBe(Math.round(Math.min(w, h) * dpr))
+    expect(alto).toBe(Math.round(Math.max(w, h) * dpr))
+    await expect(page.getByRole('status').filter({ hasText: 'la imagen quedó en tus descargas' })).toBeVisible()
+  })
+
+  test('no lo pido: la app no genera ninguna imagen por su cuenta', async ({ page }) => {
+    await diaGuardado(page)
+    await expect(page.getByRole('button', { name: 'Poner como fondo del día' })).toBeVisible()
+    await page.waitForTimeout(300)
+    expect(await page.evaluate(() => window.__imagenes)).toBe(0)
+  })
+})
