@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { proponerEmociones, proveedorActivo, proveedorSegunPermiso } from './llm/index.js'
 import { crearGrabacion, decir, sttDisponible, transcripcionLocalDisponible } from './voz/index.js'
 import { combinarConfianza, necesitaRevision } from './voz/confianza.js'
+import { useLectura } from './voz/Subtitulo.jsx'
 import {
   leerPerfil, guardarRegistro, guardarAjustes, guardarPreferencias, alternarCapa, borrarTodo, registrarFalloMic, pedirMasCorto,
   personalizarPropuesta, contextoParaLLM, notaDeRitmo, empiezaEscribiendo, cambiarCategoria, restablecer,
@@ -149,6 +150,7 @@ export default function App() {
   const [trampaSi, setTrampaSi] = useState(false)
   const [ofertaVista, setOfertaVista] = useState(false)
   const rec = useRef(null)
+  const lectura = useLectura() // RF-09: lectura de la reflexión con subtítulo
   const orden = useRef(null) // última versión de «ejecutar orden de voz», para el dictado en curso
   const ultimaOrden = useRef(null)
   const consulta = useRef(0) // invalida respuestas del LLM que llegan después de salir
@@ -217,6 +219,9 @@ export default function App() {
     const t = crisis ? 'Apoyo ahora' : TITULO_DOC[pantalla]
     document.title = t ? `${t} · Clima Interior` : 'Clima Interior'
   }, [pantalla, crisis])
+
+  // La lectura en voz alta se corta al salir de la pantalla que la mostraba
+  useEffect(() => { if (pantalla !== 'guardado') lectura.detener() }, [pantalla]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const ir = (p) => { setPantalla(p); window.scrollTo?.(0, 0) }
   const cambiarAjustes = (grupo) => (cambios) => setPerfil((p) => guardarAjustes(p, grupo, cambios))
@@ -383,6 +388,7 @@ export default function App() {
   // HU-08: la persona corrige el tono; al tercer pedido el perfil lo recuerda
   function masCorto() {
     setPerfil(pedirMasCorto)
+    lectura.detener()
     setPropuesta((p) => ({ ...p, reflexion: fraseMasSignificativa(p.reflexion, texto) }))
   }
 
@@ -478,6 +484,7 @@ export default function App() {
     )
   }
   const cab = cabecera()
+  const reflexionVista = propuesta ? (predecible ? propuesta.reflexion.split(' ').slice(0, 80).join(' ') : propuesta.reflexion) : null
   const registrosDetalle = detalle ? registrosDelDia(demo ?? perfil.registros, detalle) : []
 
   return (
@@ -529,9 +536,9 @@ export default function App() {
         )}
         {pantalla === 'guardado' && (
           <Guardado cabecera={cab} capas={capas} clima={clima} climaVista={climaVista} emociones={ultimo?.emocion_declarada}
-            reflexion={propuesta ? (predecible ? propuesta.reflexion.split(' ').slice(0, 80).join(' ') : propuesta.reflexion) : null}
+            reflexion={reflexionVista} palabraLeida={lectura.palabra}
             oferta={ofrecerRefugio} tarjeta={tarjeta} preferencias={preferencias}
-            onEscuchar={() => decir(propuesta?.reflexion ?? '')} onMasCorto={masCorto} onRespiro={() => abrirRefugio()}
+            onEscuchar={() => lectura.leer(reflexionVista ?? '')} onMasCorto={masCorto} onRespiro={() => abrirRefugio()}
             onAhoraNo={() => { setOfertaVista(true); setPerfil((p) => saltarOfertaRefugio(p, hoy)) }} onListo={reiniciar}
             onTarjeta={{ cambiar: cambiarPreferencias, mas: () => { setTarjeta(null); ir('accesibilidad') }, cerrar: () => setTarjeta(null), instalar }} />
         )}

@@ -9,6 +9,7 @@ import { TRAMPAS } from '../datos/trampas.js'
 import { limitarPalabras } from '../datos/accesibilidad.js'
 import { hayRiesgo } from '../datos/riesgo.js'
 import Garua from '../mundo/Garua.jsx'
+import { TextoLeido } from '../voz/Subtitulo.jsx'
 
 const etiquetaDe = (id) => CLIMAS.find((c) => c.id === id)?.etiqueta ?? 'Cielo neutro'
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
@@ -198,7 +199,7 @@ export function Emociones({ cabecera, capas, clima, neutral, predecible, propues
 }
 
 // 10 · Reflexión de la IA y guardado · 11 · Oferta del Refugio · tarjetas justo a tiempo (T1 y T2)
-export function Guardado({ cabecera, capas, clima, climaVista, emociones, reflexion, oferta, tarjeta, preferencias,
+export function Guardado({ cabecera, capas, clima, climaVista, emociones, reflexion, oferta, tarjeta, preferencias, palabraLeida = -1,
   onEscuchar, onMasCorto, onRespiro, onAhoraNo, onListo, onTarjeta }) {
   const pregunta = oferta && !reflexion
   return (
@@ -208,7 +209,8 @@ export function Guardado({ cabecera, capas, clima, climaVista, emociones, reflex
         garua={{ estado: oferta ? 'clima-lluvia' : 'contenta-suave', tam: oferta ? 150 : 140, x: oferta ? 12 : 20, y: 0 }}>
         {reflexion && (
           <div className="burbuja burbuja--reflexion" role="status">
-            <p className="display-s reflexion">{reflexion}</p>
+            {/* RF-09: subtítulo, la palabra que suena se resalta mientras se lee */}
+            <p className="display-s reflexion"><TextoLeido texto={reflexion} palabra={palabraLeida} /></p>
             <div className="reflexion__herramientas">
               <Boton tipo="texto" icono="sound" onClick={onEscuchar} aria-label="Escuchar la reflexión">Escuchar</Boton>
               <Boton tipo="texto" onClick={onMasCorto}>Más corto</Boton>
