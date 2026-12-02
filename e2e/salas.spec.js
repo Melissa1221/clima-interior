@@ -68,7 +68,7 @@ test('crear, invitar, compartir, retirar, sacar y cerrar una sala entre tres dis
   for (const txt of mensajes) {
     const m = JSON.parse(txt)
     for (const [k, v] of Object.entries(m)) {
-      if (k === 'tipo') expect(['hola', 'clima', 'retirar', 'adios', 'expulsar', 'cerrar']).toContain(v)
+      if (k === 'tipo') expect(['hola', 'clima', 'retirar', 'adios', 'expulsar', 'cerrar', 'reportar', 'reporte']).toContain(v)
       else expect(typeof v, `${k} en ${txt}`).toBe('number')
     }
   }
@@ -123,4 +123,40 @@ test('«Salir» de una sala vuelve a la entrada de Salas, no a Inicio (B9)', asy
   await expect(page.getByRole('button', { name: 'Crear una sala' })).toBeVisible()
   await expect(page).toHaveTitle('Sala · Clima Interior')
   expect(new URL(page.url()).hash).toBe('')
+})
+
+test('reportar a alguien lo oculta para quien reporta y avisa a la creadora, sin texto (RF-29)', async ({ browser }) => {
+  const mensajes = []
+  const ana = await dispositivo(browser, mensajes)
+  await ana.getByRole('button', { name: 'Sala', exact: true }).click()
+  await ana.getByRole('button', { name: 'Crear una sala' }).click()
+  const codigo = (await ana.locator('.codigo code').innerText()).trim()
+  const bea = await dispositivo(browser, mensajes)
+  await bea.goto(`/#sala=${codigo}`)
+  await bea.getByRole('button', { name: 'Unirme' }).click()
+  const ceci = await dispositivo(browser, mensajes)
+  await ceci.goto(`/#sala=${codigo}`)
+  await ceci.getByRole('button', { name: 'Unirme' }).click()
+  for (const p of [ana, bea, ceci]) await expect(p.locator('.participantes li')).toHaveCount(3)
+
+  // La creadora saca; quien no creó la sala reporta
+  await expect(ana.getByRole('button', { name: /^Reportar a/ })).toHaveCount(0)
+  const nombreCeci = (await ceci.locator('.participantes li').first().locator('.fila__titulo').innerText()).replace(' (tú)', '')
+  await bea.getByRole('button', { name: `Reportar a ${nombreCeci}` }).click()
+  const hoja = bea.getByRole('dialog', { name: `¿Por qué reportas a ${nombreCeci}?` })
+  await expect(hoja).toContainText('nunca lo que contaste')
+  const motivo = hoja.getByRole('button', { name: 'Parece spam o un bot' })
+  expect((await motivo.boundingBox()).height).toBeGreaterThanOrEqual(44) // objetivo táctil (WCAG 2.5.8)
+  await motivo.click()
+
+  await expect(bea.getByRole('status').filter({ hasText: `Reportaste a ${nombreCeci}` })).toBeVisible()
+  await expect(bea.locator('.participantes li')).toHaveCount(2)
+  await expect(ana.getByText(`${nombreCeci} recibió 1 reporte`)).toBeVisible()
+  await expect(ana.getByText('Último motivo: Parece spam o un bot')).toBeVisible()
+  await expect(ceci.getByText(/reporte/)).toHaveCount(0) // la persona reportada no recibe nada
+
+  // Por el WebSocket el reporte viajó solo con números
+  const reportes = mensajes.map((t) => JSON.parse(t)).filter((m) => m.tipo === 'reportar' || m.tipo === 'reporte')
+  expect(reportes.length).toBeGreaterThanOrEqual(2)
+  for (const m of reportes) for (const [k, v] of Object.entries(m)) if (k !== 'tipo') expect(typeof v).toBe('number')
 })
