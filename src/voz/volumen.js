@@ -29,7 +29,7 @@ export function suavizar(previo, objetivo, { subida = SUBIDA, bajada = BAJADA } 
 // Devuelve una función para cerrar todo (pistas del micrófono, contexto de audio y el bucle).
 export async function escucharVolumen({ alNivel, w = window } = {}) {
   const Ctx = w.AudioContext || w.webkitAudioContext
-  if (!Ctx || !w.navigator?.mediaDevices?.getUserMedia || /iP(hone|ad|od)/.test(w.navigator.userAgent ?? '') || (w.navigator.platform === 'MacIntel' && w.navigator.maxTouchPoints > 1)) return () => {} // iOS: abrir el micrófono dos veces (dictado + volumen) cierra la pestaña
+  if (!Ctx || !w.navigator?.mediaDevices?.getUserMedia || /Android|iP(hone|ad|od)|SamsungBrowser/i.test(w.navigator.userAgent ?? '') || (w.navigator.platform === 'MacIntel' && w.navigator.maxTouchPoints > 1)) return () => {} // celulares: abrir el micrófono dos veces (dictado + volumen) cierra la pestaña
   let cerrado = false
   let cuadro = null
   let ctx = null
