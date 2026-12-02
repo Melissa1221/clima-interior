@@ -16,9 +16,9 @@ describe('contrato de voz (RF-18)', () => {
     expect(validarSTT({ nombre: 'x', disponible() {} })).toBe(false)
     expect(validarTTS(null)).toBe(false)
   })
-  it('el proveedor se elige por configuración, con Web Speech por defecto', () => {
+  it('el proveedor se elige por configuración, con voz natural (y respaldo Web Speech) por defecto', () => {
     expect(sttActivo({}).nombre).toBe('web')
-    expect(ttsActivo({}).nombre).toBe('web')
+    expect(ttsActivo({}).nombre).toBe('nube')
     expect(sttActivo({ VITE_STT_PROVIDER: 'simulado' }).nombre).toBe('simulado')
     expect(ttsActivo({ VITE_TTS_PROVIDER: 'simulado' }).nombre).toBe('simulado')
     expect(sttActivo({ VITE_STT_PROVIDER: 'no-existe' }).nombre).toBe('web')
