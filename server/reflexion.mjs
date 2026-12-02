@@ -55,7 +55,9 @@ export async function responder({ metodo, cuerpo, ip = 'local', origen, host }, 
     return { estado: 200, cuerpo: await llamar(PROMPT(pedido.texto, pedido.contexto), env) }
   } catch (err) {
     // Solo el tipo de error, nunca el relato (RNF-12)
-    console.warn('reflexion:', err.name === 'TimeoutError' ? 'tiempo agotado' : err.message)
+    // (un JSON.parse que falla copia en su mensaje un trozo de la respuesta: de ese error va solo el nombre)
+    const falla = err.name === 'TimeoutError' ? 'tiempo agotado' : /^groq HTTP \d{3}$/.test(err.message) ? err.message : err.name
+    console.warn('reflexion:', falla)
     return { estado: 502, cuerpo: { error: 'la IA no respondió' } }
   }
 }
