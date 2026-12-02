@@ -385,3 +385,7 @@
 
 /* RF-44 · Poner como fondo del día */
 .fondo-dia { display: grid; gap: 8px; margin-top: 20px; }
+
+/* RNF-30: demo modificable y restablecible */
+.demo-editar { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.demo-restablecer { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }

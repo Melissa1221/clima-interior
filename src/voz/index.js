@@ -10,6 +10,11 @@ export const sttDisponible = () => sttActivo().disponible()
 export const transcripcionLocalDisponible = () => sttActivo().local()
 export const crearGrabacion = (opciones) => sttActivo().crearGrabacion(opciones)
 
-// Texto a voz (RF-03, RF-09). Siempre va acompañado del texto visible en pantalla.
-export const decir = (texto, opciones) => ttsActivo().decir(texto, opciones)
+// Texto a voz (RF-03, RF-09). Siempre va acompañado del texto visible en pantalla: si no está a la vista,
+// <Subtitulo> lo muestra (RNF-08), también cuando el navegador no tiene voz.
+export const EVENTO_DECIR = 'clima-interior:decir'
+export function decir(texto, opciones) {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENTO_DECIR, { detail: texto }))
+  return ttsActivo().decir(texto, opciones)
+}
 export const callar = () => ttsActivo().callar()

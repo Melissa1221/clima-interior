@@ -11,6 +11,35 @@ export function limitarPalabras(texto, max = 80) {
   return palabras.length <= max ? texto.trim() : `${palabras.slice(0, max).join(' ')}…`
 }
 
+// Modo predecible (RNF-10): oraciones de 15 palabras como máximo y 80 en total. Una oración larga no se corta:
+// se parte en dos donde hay una coma, un punto y coma o dos puntos; si no hay, cada 15 palabras.
+// No se pierde ninguna palabra salvo las que pasen de las 80.
+export const PALABRAS_POR_ORACION = 15
+export const PALABRAS_EN_TOTAL = 80
+const mayuscula = (t) => t.replace(/^([¿¡«"]*)(\p{Ll})/u, (_, signos, letra) => signos + letra.toUpperCase())
+
+function partirOracion(oracion, max) {
+  const palabras = oracion.split(/\s+/).filter(Boolean)
+  if (palabras.length <= max) return [oracion]
+  // el último corte natural (coma, punto y coma, dos puntos) dentro de las primeras `max` palabras, sin dejar trozos de 1-2 palabras
+  let corte = -1
+  for (let i = Math.min(max, palabras.length - 3) - 1; i >= 2; i--) {
+    if (/[,;:]$/.test(palabras[i])) { corte = i + 1; break }
+  }
+  if (corte < 0) corte = max
+  const primera = palabras.slice(0, corte).join(' ').replace(/[,;:]$/, '').replace(/([^.?!…])$/, '$1.')
+  return [primera, ...partirOracion(mayuscula(palabras.slice(corte).join(' ')), max)]
+}
+
+export const oraciones = (texto) => (texto.trim().match(/[^.?!…]+(?:[.?!…]+|$)/g) ?? []).map((o) => o.trim()).filter(Boolean)
+export const palabrasDe = (texto) => texto.trim().split(/\s+/).filter(Boolean).length
+
+export function textoPredecible(texto, { porOracion = PALABRAS_POR_ORACION, total = PALABRAS_EN_TOTAL } = {}) {
+  if (!texto) return ''
+  const cortas = oraciones(texto).flatMap((o) => partirOracion(o, porOracion))
+  return limitarPalabras(cortas.join(' '), total)
+}
+
 // Todo sonido tiene aviso visual; los errores y alertas además vibran si la persona lo dejó activo (RF-36, RNF-08)
 export function vibrar(preferencias, patron = [120, 60, 120]) {
   if (!preferencias?.vibrar) return false

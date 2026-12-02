@@ -114,3 +114,62 @@ export const horizonteCrisis = (p = 'c') => `<defs><linearGradient id="${p}cs" x
 <circle cx="306" cy="252" r="30" fill="#F1E0C9"/><path d="M0 250 C70 240 130 242 190 247 C250 252 310 244 375 242 V300 H0Z" fill="#DCD5C8"/>
 <path d="M0 260 C90 255 200 256 375 260 V300 H0Z" fill="#E6E1D7"/>
 <rect y="246" width="375" height="54" fill="url(#${p}fade)"/>`
+
+// Codificación no cromática (RF-02, HU-16): cada clima se reconoce en escala de grises por sus formas, no por su color.
+// Sol con rayos, cantidad de nubes (oscuras en la tormenta), trazos de viento, lluvia vertical o en diagonal con rayo,
+// y bandas de niebla. Todas tienen borde, para que se vean aunque el cielo y la forma tengan la misma luminosidad.
+const NUBE_CIELO = 'M-38 14 A13 13 0 0 1 -30 -8 A20 20 0 0 1 2 -20 A16 16 0 0 1 32 -6 A11 11 0 0 1 38 14 Z'
+// las primeras nubes quedan lejos de la esquina de arriba a la izquierda, donde va la fecha
+const PUESTOS_NUBE = [[258, -205, 0.9], [72, -150, 1], [168, -108, 0.8], [326, -126, 0.75], [196, -252, 0.85], [34, -228, 0.7]]
+const PUESTOS_VIENTO = [[24, -62], [206, -84], [112, -40], [262, -30], [44, -186]]
+const sobre = (hy, dy, min = 24) => Math.max(min, hy + dy)
+
+// Las formas van en la franja de arriba del cielo (hasta 280 del lienzo): en las pantallas de horizonte bajo, el
+// medio de la escena lleva textos y botones, y una nube o un rayo detrás les quitaría contraste.
+export function formasDelCielo({ hy: horizonte = 350, cielo = 'nublado', visible, sol = [300, 170] }) {
+  const hy = Math.min(horizonte, 280)
+  const v = visible ?? { sol: false, nubes: 0, viento: 0, lluvia: false, niebla: false }
+  const tormenta = cielo === 'tormenta'
+  let s = ''
+  if (v.sol) {
+    const [x, y] = [sol[0], Math.min(sol[1], hy - 40)]
+    const rayos = Array.from({ length: 8 }, (_, i) => {
+      const a = (i * Math.PI) / 4
+      return `M${f1(x + Math.cos(a) * 28)} ${f1(y + Math.sin(a) * 28)} L${f1(x + Math.cos(a) * 38)} ${f1(y + Math.sin(a) * 38)}`
+    }).join(' ')
+    s += `<g class="cielo__sol"><path d="${rayos}" stroke="#B8862B" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>` +
+      `<circle cx="${x}" cy="${y}" r="21" fill="#FFE9A8" stroke="#B8862B" stroke-width="2"/></g>`
+  }
+  if (v.niebla) {
+    s += '<g class="cielo__niebla">' + [40, 82, 124, 166].map((dy, i) =>
+      `<path d="M${i % 2 ? -20 : 10} ${sobre(hy, -dy)} H385" stroke="#8E959C" stroke-width="10" stroke-dasharray="70 26" stroke-linecap="round" opacity=".35"/>` +
+      `<path d="M${i % 2 ? -20 : 10} ${sobre(hy, -dy)} H385" stroke="#fff" stroke-width="6" stroke-dasharray="70 26" stroke-linecap="round" opacity=".85"/>`).join('') + '</g>'
+  }
+  if (v.nubes) {
+    const relleno = tormenta ? '#7C7896' : '#FFFFFF'
+    const borde = tormenta ? '#2E2B40' : '#7D8A97'
+    s += '<g class="cielo__nubes">' + PUESTOS_NUBE.slice(0, v.nubes).map(([x, dy, e]) =>
+      `<path transform="translate(${x} ${sobre(hy, dy, 30)}) scale(${e})" d="${NUBE_CIELO}" fill="${relleno}" fill-opacity="${tormenta ? 0.95 : 0.92}" stroke="${borde}" stroke-width="1.8" stroke-opacity=".7"/>`).join('') + '</g>'
+  }
+  if (v.viento) {
+    s += '<g class="cielo__viento">' + PUESTOS_VIENTO.slice(0, v.viento).map(([x, dy]) => {
+      const y = sobre(hy, dy)
+      return `<path d="M${x} ${y} q18 -7 36 0 t36 0 q10 4 6 -6" stroke="#5F7080" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>`
+    }).join('') + '</g>'
+  }
+  if (v.lluvia) {
+    const n = tormenta ? 44 : 26
+    const [dx, largo] = tormenta ? [-7, 18] : [0, 11]
+    const trazos = Array.from({ length: n }, (_, i) => {
+      const x = 8 + ((i * 53) % 360)
+      const y = 30 + ((i * 37) % Math.max(40, hy - 50))
+      return `M${x} ${y} l${dx} ${largo}`
+    }).join(' ')
+    s += `<g class="mundo__lluvia cielo__lluvia"><path d="${trazos}" stroke="#3F5A70" stroke-width="${tormenta ? 2 : 1.6}" stroke-linecap="round" opacity=".55"/></g>`
+    if (tormenta) {
+      const y = sobre(hy, -170, 40)
+      s += `<path class="cielo__rayo" transform="translate(150 ${y})" d="M8 0 L-8 30 H4 L-6 58 L18 22 H6 L16 0 Z" fill="#F2D06B" stroke="#5A4A12" stroke-width="1.6" stroke-linejoin="round"/>`
+    }
+  }
+  return s
+}

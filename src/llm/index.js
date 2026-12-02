@@ -43,6 +43,14 @@ export function normalizar(r, texto) {
   return { ...r, emociones, reflexion, trampas }
 }
 
+// RNF-12: a la consola va solo el tipo de falla, nunca un texto que pueda traer el relato o lo que respondió el modelo
+// (un JSON.parse que falla, por ejemplo, copia en su mensaje un trozo de la respuesta).
+const FALLAS_CONOCIDAS = /^(tiempo agotado|HTTP \d{3}|falta VITE_\w+|Ollama no está configurado|ningún modelo respondió|sin texto)/
+export function fallaSinDatos(err) {
+  if (err?.name === 'TimeoutError') return 'tiempo agotado'
+  return String(err?.message ?? '').match(FALLAS_CONOCIDAS)?.[0] ?? err?.name ?? 'Error'
+}
+
 // Punto único de entrada. Si el proveedor falla, tarda o responde fuera del esquema,
 // se devuelve la reflexión local y la app sigue funcionando (RNF-23).
 export async function proponerEmociones(texto, { proveedor = proveedorActivo(), tiempoMax = TIEMPO_MAX_MS, contexto = {} } = {}) {
@@ -65,9 +73,9 @@ export async function proponerEmociones(texto, { proveedor = proveedorActivo(), 
       }
       return { ...normal, trampas, proveedor: proveedor.nombre }
     }
-    console.warn(`LLM ${proveedor.nombre}: respuesta fuera del esquema`, r)
+    console.warn(`LLM ${proveedor.nombre}: respuesta fuera del esquema`)
   } catch (err) {
-    console.warn(`LLM ${proveedor.nombre}: ${err.message}`)
+    console.warn(`LLM ${proveedor.nombre}: ${fallaSinDatos(err)}`)
   } finally {
     clearTimeout(reloj)
   }

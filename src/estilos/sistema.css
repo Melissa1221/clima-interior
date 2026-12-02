@@ -222,3 +222,11 @@ h1[tabindex='-1']:focus { outline: none; }
   padding: 0 18px; border-radius: 999px; background: var(--ink); color: var(--paper, #fff); font-weight: 600; text-decoration: none; }
 .saltar:focus { transform: translate(-50%, 0); }
 .cargando { flex: 1; display: grid; place-items: center; color: var(--ink-2); }
+
+/* Subtítulo de la voz (RNF-08): abajo, sobre la barra de pestañas, sin tapar los botones principales */
+.subtitulo {
+  position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  width: min(calc(100% - 32px), 448px); margin: 0; padding: 10px 14px; border-radius: 12px;
+  background: rgba(20, 28, 36, .9); color: #fff; font-size: var(--t-body); line-height: 1.4; text-align: center;
+  overflow-wrap: anywhere; pointer-events: none;
+}
