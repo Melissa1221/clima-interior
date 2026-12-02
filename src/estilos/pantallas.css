@@ -365,3 +365,6 @@
   .app { box-shadow: 0 0 0 1px var(--hair), 0 30px 80px -40px rgba(15, 23, 32, .55); }
   .nav { border-inline: 1px solid var(--hair); }
 }
+
+/* RF-44 · Poner como fondo del día */
+.fondo-dia { display: grid; gap: 8px; margin-top: 20px; }

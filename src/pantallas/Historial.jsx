@@ -8,6 +8,7 @@ import { CLIMAS, DESCRIPCION } from '../datos/climas.js'
 import { TECNICAS, fraseResumen, resumenRefugios } from '../datos/refugio.js'
 import { TRAMPAS } from '../datos/trampas.js'
 import Garua, { POSE_DE_CLIMA } from '../mundo/Garua.jsx'
+import BotonFondo from '../mundo/BotonFondo.jsx'
 
 const etiquetaDe = (id) => CLIMAS.find((c) => c.id === id)?.etiqueta ?? ''
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
@@ -178,6 +179,8 @@ export function DetalleDia({ cabecera, capas, registros, refugios = [], neutral 
             ))}
           </dl>
         )}
+        {/* RF-44: el paisaje de este día como fondo de pantalla, solo si lo pides */}
+        <BotonFondo clima={clima} fecha={registros[0].fecha} />
       </Suelo>
     </>
   )
