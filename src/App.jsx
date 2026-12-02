@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { proponerEmociones, proveedorActivo, proveedorSegunPermiso } from './llm/index.js'
-import { crearGrabacion, decir, sttDisponible, transcripcionLocalDisponible } from './voz/stt.js'
+import { crearGrabacion, decir, sttDisponible, transcripcionLocalDisponible } from './voz/index.js'
 import { combinarConfianza, necesitaRevision } from './voz/confianza.js'
 import {
   leerPerfil, guardarRegistro, guardarAjustes, guardarPreferencias, alternarCapa, borrarTodo, registrarFalloMic, pedirMasCorto,
