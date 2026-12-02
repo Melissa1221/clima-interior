@@ -1,6 +1,7 @@
 // Utilidades de las pruebas e2e.
 // El navegador de pruebas no tiene micrófono: se reemplaza la Web Speech API por una falsa que
 // "escucha" lo que la prueba deja en window.__dictado, o falla si window.__micFalla es verdadero.
+// window.__confianza (0 a 1) fija la confianza del resultado final.
 export async function microfonoFalso(page) {
   await page.addInitScript(() => {
     class ReconocimientoFalso {
@@ -12,7 +13,10 @@ export async function microfonoFalso(page) {
             return
           }
           const t = window.__dictado ?? ''
-          this.onresult?.({ results: [[{ transcript: t }]] })
+          // window.__confianza simula la confianza de un resultado final (RF-07); sin ella, «no se sabe»
+          const r = [{ transcript: t, confidence: window.__confianza ?? 0 }]
+          r.isFinal = window.__confianza != null
+          this.onresult?.({ results: [r] })
         }, 200)
       }
       stop() { setTimeout(() => this.onend?.(), 50) }
