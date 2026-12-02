@@ -3,7 +3,7 @@
 // - simulado: sin micrófono ni audio. El dictado «escucha» un texto fijo y la lectura avanza el subtítulo sin sonido.
 //   Sirve para demos sin micrófono, navegadores sin Web Speech y pruebas.
 import { confianzaMedia } from './confianza.js'
-import { crearSeguidor, horario } from './subtitulos.js'
+import { crearSeguidor, horario } from './subtitulos.js'; import { aplicarVoz } from './eleccion-voz.js'
 
 const ventana = () => (typeof window === 'undefined' ? {} : window)
 const Reconocimiento = (w) => w.SpeechRecognition || w.webkitSpeechRecognition
@@ -84,7 +84,7 @@ export const ttsWeb = {
     }
     const seguidor = crearSeguidor(texto, { alPalabra })
     const u = new w.SpeechSynthesisUtterance(texto)
-    u.lang = 'es-PE'
+    aplicarVoz(u, w)
     let terminado = false
     const terminar = () => {
       if (terminado) return
