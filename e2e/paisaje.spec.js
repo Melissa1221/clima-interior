@@ -97,3 +97,40 @@ test.describe('celular lento (RNF-17, HU-01 Esc. 3)', () => {
     expect(visibles).toBeLessThan(await gotas.count())
   })
 })
+
+test.describe('paisaje que evoluciona (RF-22, HU-08)', () => {
+  test('tras tres días soleados el paisaje se vuelve cálido, se recuerda y se puede apagar', async ({ page }) => {
+    await page.addInitScript(() => {
+      // se siembra una sola vez (la recarga de la prueba no debe pisar lo guardado)
+      if (sessionStorage.getItem('sembrado')) return
+      sessionStorage.setItem('sembrado', '1')
+      const dia = (fecha) => ({ fecha, hora: '20:00', clima: 'soleado', emocion_declarada: null, emocion_inferida: null, transcripcion: null })
+      localStorage.setItem('clima-interior:perfil', JSON.stringify({
+        primerUso: { completo: true, edad: 'adulto' }, preferencias: { tema: 'claro' }, registros: [dia('2026-11-20'), dia('2026-11-21')],
+      }))
+    })
+    await page.goto('/')
+    const velo = page.locator('.mundo__tono')
+    await expect(velo).toHaveCount(0)
+    await page.getByRole('radio', { name: /Soleado/ }).click()
+    await page.getByRole('button', { name: 'Guardar así' }).click()
+    await page.getByRole('heading', { name: 'Tu día quedó guardado' }).waitFor()
+    await expect(velo.first()).toBeAttached()
+    // HU-08 Esc. 2: al cerrar y reabrir, el perfil conserva la paleta
+    await page.reload()
+    await expect(velo.first()).toBeAttached()
+    // «Lo que sabe de ti» dice qué cambió y de dónde salió
+    await page.getByRole('button', { name: 'Perfil', exact: true }).click()
+    await page.getByRole('button', { name: /Lo que sabe de ti/ }).click()
+    const interruptor = page.getByRole('switch', { name: /Preferencias del paisaje/ })
+    await expect(interruptor).toContainText('Tu paisaje se ve más cálido')
+    await expect(page.getByText('Tu paisaje se volvió más cálido')).toBeVisible()
+    await expect(page.getByText(/Tu cielo fue «Soleado» en 3 de tus últimos 3 días/)).toBeVisible()
+    // apagarlo devuelve los colores de siempre
+    await interruptor.click()
+    await expect(interruptor).toHaveAttribute('aria-checked', 'false')
+    await page.getByRole('button', { name: 'Inicio', exact: true }).click()
+    await expect(page.getByRole('radio', { name: /Soleado/ })).toBeVisible()
+    await expect(velo).toHaveCount(0)
+  })
+})
