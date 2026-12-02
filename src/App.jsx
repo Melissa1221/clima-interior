@@ -9,7 +9,7 @@ import {
 } from './datos/perfil.js'
 import { trampaParaMostrar } from './datos/trampas.js'
 import { debeOfrecerRefugio } from './datos/refugio.js'
-import { detectarOrden, sistemaPideMenosMovimiento, sonificarClima, vibrar } from './datos/accesibilidad.js'
+import { detectarOrden, sistemaPideMenosMovimiento, sonificarClima, textoPredecible, vibrar } from './datos/accesibilidad.js'
 import { debePreguntarIA, estadoDictado, MOTIVOS_DICTADO, temaEfectivo } from './datos/privacidad.js'
 import { hayRiesgo } from './datos/riesgo.js'
 import { fraseMasSignificativa } from './datos/reflexion.js'
@@ -462,6 +462,8 @@ export default function App() {
   const ultimo = perfil.registros.at(-1)
   const climaHoy = ultimo?.fecha === hoy ? ultimo.clima : null
   const capas = preferencias.capas
+  // Modo predecible (RNF-10): la reflexión llega con oraciones de 15 palabras como máximo y 80 en total
+  const reflexionVista = propuesta?.reflexion ? (predecible ? textoPredecible(propuesta.reflexion) : propuesta.reflexion) : null
 
   // Cabecera de cada pantalla: «Aa» o volver/cerrar, la ayuda contextual y «Ayuda ya»
   function cabecera(opciones = {}) {
@@ -517,7 +519,7 @@ export default function App() {
         {pantalla === 'cielo' && <ElegirCielo cabecera={cab} capas={capas} onElegir={elegirCieloDespues} />}
         {pantalla === 'pensando' && <Pensando cabecera={cab} capas={capas} clima={climaVista ?? 'nublado'} />}
         {pantalla === 'emociones' && propuesta && (
-          <Emociones cabecera={cab} capas={capas} clima={climaVista} neutral={climaVista !== clima} predecible={predecible} propuesta={propuesta}
+          <Emociones cabecera={cab} capas={capas} clima={climaVista} neutral={climaVista !== clima} predecible={predecible} propuesta={{ ...propuesta, reflexion: reflexionVista }}
             elegidas={elegidas} onAlternar={(n) => setElegidas((l) => l.includes(n) ? l.filter((x) => x !== n) : [...l, n])}
             onGuardar={(e) => guardar({ emociones: e })} onRiesgo={() => abrirCrisis('detector')} />
         )}
@@ -529,9 +531,9 @@ export default function App() {
         )}
         {pantalla === 'guardado' && (
           <Guardado cabecera={cab} capas={capas} clima={clima} climaVista={climaVista} emociones={ultimo?.emocion_declarada}
-            reflexion={propuesta ? (predecible ? propuesta.reflexion.split(' ').slice(0, 80).join(' ') : propuesta.reflexion) : null}
+            reflexion={reflexionVista}
             oferta={ofrecerRefugio} tarjeta={tarjeta} preferencias={preferencias}
-            onEscuchar={() => decir(propuesta?.reflexion ?? '')} onMasCorto={masCorto} onRespiro={() => abrirRefugio()}
+            onEscuchar={() => decir(reflexionVista ?? '')} onMasCorto={masCorto} onRespiro={() => abrirRefugio()}
             onAhoraNo={() => { setOfertaVista(true); setPerfil((p) => saltarOfertaRefugio(p, hoy)) }} onListo={reiniciar}
             onTarjeta={{ cambiar: cambiarPreferencias, mas: () => { setTarjeta(null); ir('accesibilidad') }, cerrar: () => setTarjeta(null), instalar }} />
         )}

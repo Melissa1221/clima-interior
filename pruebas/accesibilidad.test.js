@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { detectarOrden, limitarPalabras, vibrar, sistemaPideMenosMovimiento } from '../src/datos/accesibilidad.js'
+import { detectarOrden, limitarPalabras, vibrar, sistemaPideMenosMovimiento, textoPredecible, oraciones, palabrasDe } from '../src/datos/accesibilidad.js'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -26,6 +26,46 @@ describe('limitarPalabras', () => {
     expect(t.endsWith('p79…')).toBe(true)
     expect(t.split(/\s+/)).toHaveLength(80)
   })
+})
+
+// RNF-10 · HU-20: en modo predecible, ninguna oración pasa de 15 palabras ni el texto de 80
+describe('textoPredecible', () => {
+  const largo = (n, p = 'palabra') => Array.from({ length: n }, (_, i) => `${p}${i}`).join(' ')
+  const cumple = (t) => {
+    expect(palabrasDe(t)).toBeLessThanOrEqual(80)
+    for (const o of oraciones(t)) expect(palabrasDe(o)).toBeLessThanOrEqual(15)
+  }
+
+  it('no toca un texto que ya cumple', () =>
+    expect(textoPredecible('Hoy fue un día pesado. Te escucho.')).toBe('Hoy fue un día pesado. Te escucho.'))
+
+  it('parte una oración larga en la coma, sin perder palabras', () => {
+    const t = textoPredecible('Hoy tuviste clase temprano y el tráfico te quitó energía, y aun así llegaste a tiempo y rendiste la práctica completa.')
+    expect(t).toBe('Hoy tuviste clase temprano y el tráfico te quitó energía. Y aun así llegaste a tiempo y rendiste la práctica completa.')
+    cumple(t)
+  })
+
+  it('sin comas, corta cada 15 palabras', () => {
+    const t = textoPredecible(`${largo(40)}.`)
+    expect(oraciones(t).map(palabrasDe)).toEqual([15, 15, 10])
+    expect(palabrasDe(t)).toBe(40)
+    cumple(t)
+  })
+
+  it('una respuesta de 140 palabras queda en 80 como máximo y con oraciones cortas (HU-20 Esc. 2)', () => {
+    const t = textoPredecible(`${largo(70)}, ${largo(70, 'otra')}.`)
+    cumple(t)
+    expect(palabrasDe(t)).toBe(80)
+    expect(t.endsWith('…')).toBe(true)
+  })
+
+  it('respeta los signos de pregunta y exclamación', () => {
+    const t = textoPredecible('¿Te diste un momento para ti hoy, aunque fuera corto, entre tantas clases, tareas y pendientes de la semana?')
+    cumple(t)
+    expect(t.startsWith('¿Te diste')).toBe(true)
+  })
+
+  it('texto vacío', () => expect(textoPredecible('')).toBe(''))
 })
 
 describe('vibrar', () => {
