@@ -26,21 +26,36 @@ export function leerPedido(cuerpo) {
   return { texto, contexto: { frasesCortas: cuerpo?.contexto?.frasesCortas === true } }
 }
 
+// La capa gratuita de Groq limita por modelo: si uno responde 429 (o se cae), se prueba el siguiente
+export const MODELOS_GROQ = 'openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b'
+
 async function groq(prompt, env) {
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.GROQ_API_KEY}` },
-    body: JSON.stringify({
-      model: env.GROQ_MODELO || 'openai/gpt-oss-120b',
-      messages: [{ role: 'user', content: prompt }],
-      temperature: 0.3,
-      response_format: { type: 'json_object' },
-    }),
-    signal: AbortSignal.timeout(ESPERA_MS),
-  })
-  const datos = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(`groq HTTP ${res.status}`)
-  return JSON.parse(datos.choices?.[0]?.message?.content ?? '')
+  const modelos = (env.GROQ_MODELOS || env.GROQ_MODELO || MODELOS_GROQ).split(',').map((m) => m.trim()).filter(Boolean)
+  const limite = Date.now() + ESPERA_MS
+  const fallos = []
+  for (const modelo of modelos) {
+    const queda = limite - Date.now()
+    if (queda < 500) break
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.GROQ_API_KEY}` },
+      body: JSON.stringify({
+        model: modelo,
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.3,
+        response_format: { type: 'json_object' },
+        // Menos razonamiento = menos tokens por minuto (la capa gratuita da 8 000 por modelo) y menos espera
+        ...(modelo.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
+        max_completion_tokens: 600,
+      }),
+      signal: AbortSignal.timeout(queda),
+    })
+    const datos = await res.json().catch(() => ({}))
+    if (res.ok) return JSON.parse(datos.choices?.[0]?.message?.content ?? '')
+    fallos.push(`${modelo} HTTP ${res.status}`)
+    if (res.status !== 429 && res.status < 500) break
+  }
+  throw new Error(`groq: ${fallos.join('; ') || 'sin tiempo'}`)
 }
 
 // Responde { estado, cuerpo }. Independiente del servidor: lo usan la función de Vercel y el modo dev de Vite.
