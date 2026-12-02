@@ -28,3 +28,13 @@ export function temaEfectivo(preferencia = 'auto', { sistemaOscuro = false, hora
   if (preferencia === 'claro' || preferencia === 'noche') return preferencia
   return sistemaOscuro || hora >= 19 || hora < 6 ? 'noche' : 'claro'
 }
+
+// RNF-03: cada fallo del dictado dice la causa y qué hacer, en vez de un «no pudimos escucharte» genérico
+export function motivoFalloMic(error, sigue = '.') {
+  if (error === 'not-allowed' || error === 'service-not-allowed') return `El micrófono está bloqueado. Puedes escribirlo aquí${sigue}`
+  if (error === 'language-not-supported') return `Este navegador no tiene el español para transcribir sin internet. Activa «Transcribir en internet» en Perfil › Privacidad, o escríbelo aquí${sigue}`
+  if (error === 'audio-capture') return `Otro programa está usando el micrófono (por ejemplo, Zoom). Ciérralo o escríbelo aquí${sigue}`
+  if (error === 'network') return `Sin conexión para transcribir tu voz. Puedes escribirlo aquí${sigue}`
+  if (error === 'no-speech') return `No escuchamos nada. Acércate al micrófono y vuelve a intentarlo, o escríbelo aquí${sigue}`
+  return `No pudimos escucharte (${error || 'sin detalle'}). Puedes escribirlo aquí${sigue}`
+}

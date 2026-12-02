@@ -13,7 +13,7 @@ import {
 import { trampaParaMostrar } from './datos/trampas.js'
 import { debeOfrecerRefugio } from './datos/refugio.js'
 import { detectarOrden, sistemaPideMenosMovimiento, sonificarClima, textoPredecible, vibrar } from './datos/accesibilidad.js'
-import { debePreguntarIA, estadoDictado, MOTIVOS_DICTADO, temaEfectivo } from './datos/privacidad.js'
+import { debePreguntarIA, estadoDictado, MOTIVOS_DICTADO, motivoFalloMic, temaEfectivo } from './datos/privacidad.js'
 import { hayRiesgo } from './datos/riesgo.js'
 import { fraseMasSignificativa } from './datos/reflexion.js'
 import { DESCRIPCION, climaEfectivo } from './datos/climas.js'
@@ -307,9 +307,9 @@ export default function App() {
         vibrar(preferencias)
         setPerfil(registrarFalloMic)
         const sigue = clima ? '; tu clima sigue elegido.' : '.'
-        setErrorMic(e === 'not-allowed' || e === 'service-not-allowed'
-          ? `El micrófono está bloqueado. Puedes escribirlo aquí${sigue}`
-          : `No pudimos escucharte. Puedes escribirlo aquí${sigue}`)
+        // la causa real y qué hacer (RNF-03)
+        setErrorMic(motivoFalloMic(e, sigue))
+        console.warn('dictado:', e)
       },
       alTerminar: () => setGrabando(false),
     })
