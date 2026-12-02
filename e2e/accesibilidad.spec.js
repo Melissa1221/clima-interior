@@ -1,5 +1,5 @@
 // Buenas prácticas de usabilidad y accesibilidad: WCAG 2.2 AA con axe, controles de 44 px y
-// reflujo a 320 px sin scroll horizontal (RNF-04, RNF-05, RNF-06, RNF-09).
+// reflujo a 320 px sin scroll horizontal y zoom al 200 % sin contenido cortado (RNF-04, RNF-05, RNF-06, RNF-09).
 import { test, expect } from './base.js'
 import AxeBuilder from '@axe-core/playwright'
 import { microfonoFalso, hablar } from './ayuda.js'
@@ -248,5 +248,53 @@ test('las líneas de ayuda se llaman como se ven (2.5.3)', async ({ page }) => {
     expect(await enlace.getAttribute('aria-label')).toBeNull()
     const visible = (await enlace.evaluate((a) => [...a.querySelectorAll('b')].map((b) => b.textContent).join(' '))).trim()
     await expect(enlace).toHaveAccessibleName(new RegExp(`^Llamar al .*${visible.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`))
+  }
+})
+
+// RNF-09 · HU-18 Esc. 3: zoom del navegador al 200 %. Una ventana de 1280 × 800 al 200 % deja 640 × 400 px CSS:
+// se recorren las mismas pantallas y no puede haber scroll horizontal, contenido cortado ni controles de menos de 44 px.
+test.describe('zoom al 200 % (ventana de 1280 × 800)', () => {
+  test.use({ viewport: { width: 640, height: 400 }, deviceScaleFactor: 2 })
+
+  for (const [nombre, ir] of Object.entries(PANTALLAS)) {
+    test(`${nombre}: sin scroll horizontal ni contenido cortado al 200 %`, async ({ page }) => {
+      await microfonoFalso(page)
+      await page.goto('/')
+      await ir(page)
+      await page.waitForTimeout(300)
+
+      const desborde = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      expect(desborde).toBeLessThanOrEqual(0)
+
+      // Textos y controles visibles: dentro de la ventana y sin recortes (ni por overflow ni por elipsis)
+      const cortados = await page.evaluate(() => {
+        const ancho = document.documentElement.clientWidth
+        const sel = 'h1, h2, h3, p, li, dt, dd, label, button, a[href], blockquote, small, input, textarea'
+        return [...document.querySelectorAll(sel)]
+          // fuera quedan los textos solo para lector de pantalla (1 × 1 px, a propósito)
+          .filter((e) => e.getClientRects().length && !e.closest('[aria-hidden="true"], .sr, [hidden]') && e.offsetParent !== null)
+          .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 })
+          .filter((e) => (e.innerText || e.value || e.getAttribute('aria-label') || '').trim())
+          .map((e) => {
+            const r = e.getBoundingClientRect()
+            const s = getComputedStyle(e)
+            const recorta = ['hidden', 'clip'].includes(s.overflowX) || s.textOverflow === 'ellipsis'
+            const fuera = r.left < -1 || r.right > ancho + 1
+            const corte = recorta && e.scrollWidth > e.clientWidth + 1 && e.tagName !== 'TEXTAREA'
+            return (fuera || corte) && { t: (e.innerText || e.getAttribute('aria-label') || e.tagName).trim().slice(0, 30), fuera, corte }
+          })
+          .filter(Boolean)
+      })
+      expect(cortados).toEqual([])
+
+      const pequenos = await page.$$eval('button, a[href], input[type=checkbox]', (els) => els
+        .filter((e) => e.offsetParent !== null && !e.closest('.calendario'))
+        .map((e) => {
+          const r = (e.closest('label') ?? e).getBoundingClientRect()
+          return { t: (e.innerText || e.getAttribute('aria-label') || e.tagName).trim().slice(0, 30), h: Math.round(r.height), w: Math.round(r.width) }
+        })
+        .filter((r) => r.h < 44 || r.w < 44))
+      expect(pequenos).toEqual([])
+    })
   }
 })
